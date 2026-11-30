@@ -5,6 +5,7 @@ Two scans on the same data:
   breakout  - close above the prior N-bar high on above-average volume.
   reversal  - a falling trend that just turned up: price crossed above a moving average
               that was still declining, confirmed by momentum, structure and volume.
+  6m low    - the last bar made the lowest low of the past ~6 months (126 days / 26 weeks).
 Every other indicator adds to a 0-100 score so the strongest setups sort first.
 
 Run:  python scan.py            (downloads prices with yfinance)
@@ -38,6 +39,8 @@ REV = {
     "d": {"ma": 50, "fast": 20, "long": 200, "slope_lb": 20, "lag": 10, "recent": 3, "swing": 10, "vol_avg": 20},
     "w": {"ma": 30, "fast": 10, "long": 40, "slope_lb": 10, "lag": 5, "recent": 2, "swing": 6, "vol_avg": 10},
 }
+LOW = {"d": {"n": 126, "year": 252, "ma": 50, "long": 200, "vol_avg": 20},
+       "w": {"n": 26, "year": 52, "ma": 10, "long": 40, "vol_avg": 10}}
 SKIP_NAME = re.compile(r"warrant|\bunits?\b|\brights?\b|preferred|\bnotes?\b|debenture|%|acquisition corp|\bspac\b"
                        r"|\betns?\b|leveraged|inverse|\bfund\b|\bindex\b|\bdue \d{4}", re.I)
 
@@ -290,6 +293,55 @@ def evaluate_reversal(df, rule, vol_adj=1.0):
     }
 
 
+def evaluate_low(df, rule, vol_adj=1.0):
+    """Last bar printed the lowest low of the lookback (about six months). Returns a dict, or None.
+    The score measures how heavy the selling is, not whether the stock is a buy."""
+    df = df.dropna(subset=["Close", "High", "Low"])
+    n, N = len(df), rule["n"]
+    if n < N + 2:
+        return None
+    c, o, h, l, v = df["Close"], df["Open"], df["High"], df["Low"], df["Volume"].fillna(0)
+    prior = float(l.iloc[-N - 1:-1].min())
+    if not l.iloc[-1] <= prior:
+        return None
+    ind = indicators(df)
+    last = ind.iloc[-1]
+    ma, longma = c.rolling(rule["ma"]).mean(), c.rolling(rule["long"]).mean()
+    vavg = v.shift(1).rolling(rule["vol_avg"]).mean().iloc[-1]
+    vr = v.iloc[-1] * vol_adj / vavg if vavg else 0
+    px, hi6 = float(c.iloc[-1]), float(h.iloc[-N:].max())
+    rng = h.iloc[-1] - l.iloc[-1]
+    yr = min(n - 1, rule["year"])
+    checks = {
+        "שפל של שנה": bool(l.iloc[-1] <= l.iloc[-yr - 1:-1].min()),
+        "RSI מתחת ל-30 (מכירת יתר)": bool(last["rsi"] < 30),
+        "נפח פי 1.5 ומעלה": bool(vr >= 1.5),
+        "סגירה ברבע התחתון של הנר": bool(rng > 0 and (px - l.iloc[-1]) / rng <= 0.25),
+        "מתחת לממוצע הארוך (" + str(rule["long"]) + ")": bool(not np.isnan(longma.iloc[-1]) and px < longma.iloc[-1]),
+        "ממוצע " + str(rule["ma"]) + " יורד": bool(ma.iloc[-1] < ma.iloc[-6]),
+        "פער פתיחה כלפי מטה": bool(o.iloc[-1] < l.iloc[-2]),
+        "ירידה של 20%+ מהשיא ב-6 חודשים": bool(px <= 0.8 * hi6),
+        "MACD מתחת לקו האות": bool(last["macd"] < last["macd_sig"]),
+        "ADX>25 ו--DI מוביל (מגמת ירידה חזקה)": bool(last["adx"] > 25 and last["ndi"] > last["pdi"]),
+    }
+    rsi = float(last["rsi"])
+    return {
+        "px": round(px, 2),
+        "chg": round(float((px / c.iloc[-2] - 1) * 100), 2),
+        "low": round(float(l.iloc[-1]), 2),
+        "prior": round(prior, 2),
+        "above": round((px / prior - 1) * 100, 2),
+        "dd": round((px / hi6 - 1) * 100, 1),
+        "vr": round(float(vr), 2),
+        "rsi": round(rsi, 1) if not np.isnan(rsi) else None,
+        "adx": round(float(last["adx"]), 1) if not np.isnan(last["adx"]) else None,
+        "score": round(100 * sum(checks.values()) / len(checks)),
+        "pass": [k for k, ok in checks.items() if ok],
+        "fail": [k for k, ok in checks.items() if not ok],
+        "date": df.index[-1].strftime("%Y-%m-%d"),
+    }
+
+
 def to_weekly(df):
     """Weekly bars ending Friday, plus how many trading days the last (maybe partial) week has."""
     g = df.resample("W-FRI")
@@ -359,7 +411,7 @@ def prune_chart_files(keep):
 
 def main():
     uni = load_universe()
-    res = {"d": [], "w": [], "rd": [], "rw": []}
+    res = {"d": [], "w": [], "rd": [], "rw": [], "ld": [], "lw": []}
     keep_frames, scanned, liquid = {}, 0, 0
     for frames in download_chunks(sorted(uni)):
         for tk, df in frames.items():
@@ -372,7 +424,8 @@ def main():
             liquid += 1
             wk, days = to_weekly(df)
             jobs = (("d", evaluate, df, RULES["d"], 1.0), ("w", evaluate, wk, RULES["w"], 5 / days),
-                    ("rd", evaluate_reversal, df, REV["d"], 1.0), ("rw", evaluate_reversal, wk, REV["w"], 5 / days))
+                    ("rd", evaluate_reversal, df, REV["d"], 1.0), ("rw", evaluate_reversal, wk, REV["w"], 5 / days),
+                    ("ld", evaluate_low, df, LOW["d"], 1.0), ("lw", evaluate_low, wk, LOW["w"], 5 / days))
             hit = False
             for key_, fn, data, rule, adj in jobs:
                 try:
@@ -396,10 +449,10 @@ def main():
                 charted.add(r["tk"])
     prune_chart_files(charted)
     out = {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "universe": len(uni),
-           "scanned": scanned, "liquid": liquid, "rules": RULES, "rev": REV, "charted": sorted(charted), **res}
+           "scanned": scanned, "liquid": liquid, "rules": RULES, "rev": REV, "low": LOW, "charted": sorted(charted), **res}
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
     log(f"universe {len(uni)}, scanned {scanned}, liquid {liquid}; breakouts d{len(res['d'])} w{len(res['w'])}; "
-        f"reversals d{len(res['rd'])} w{len(res['rw'])}")
+        f"reversals d{len(res['rd'])} w{len(res['rw'])}; 6m lows d{len(res['ld'])} w{len(res['lw'])}")
 
 
 if __name__ == "__main__":

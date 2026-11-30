@@ -57,7 +57,7 @@ details.how ul{margin:8px 0 0;padding-inline-start:20px;font-size:14px}
 <section class="band"><div class="wrap">
   <a class="back" href="./">→ חזרה ללוח הקטליזטורים</a>
   <h1 id="h1">סורק מניות</h1>
-  <p class="lead">סריקה של כל המניות הרגילות שנסחרות בארה״ב (Nasdaq, NYSE, NYSE American), בשני מצבים: <b>פריצות</b>, כלומר סגירה מעל השיא האחרון בנפח גבוה, ו<b>מהפך למגמת עלייה</b>, כלומר מגמה יורדת שהתהפכה עכשיו. הציון מסכם עשרה אינדיקטורים שמאשרים את התנועה. לחיצה על שורה מציגה את הפירוט וקישור לגרף.</p>
+  <p class="lead">סריקה של כל המניות הרגילות שנסחרות בארה״ב (Nasdaq, NYSE, NYSE American), בשלושה מצבים: <b>פריצות</b>, כלומר סגירה מעל השיא האחרון בנפח גבוה, <b>מהפך למגמת עלייה</b>, כלומר מגמה יורדת שהתהפכה עכשיו, ו<b>שפל של חצי שנה</b>, כלומר מניות שירדו לרמה הנמוכה ביותר שלהן ב-6 החודשים האחרונים. הציון מסכם עשרה אינדיקטורים שמאשרים את התנועה. לחיצה על שורה מציגה את הפירוט וקישור לגרף.</p>
   <div class="figs" id="figs"></div>
   <details class="how"><summary>איך נבחרות המניות</summary>
     <ul>
@@ -65,6 +65,7 @@ details.how ul{margin:8px 0 0;padding-inline-start:20px;font-size:14px}
       <li><b>סינון:</b> מחיר מעל $5 ומחזור יומי ממוצע מעל $5 מיליון.</li>
       <li><b>מהפך למגמת עלייה, תנאי חובה:</b> הממוצע המרכזי (50 יום ביומי, 30 שבועות בשבועי) עדיין ירד לפני כשבועיים (יומי) או 5 שבועות (שבועי), והמחיר חצה אותו כלפי מעלה ב-3 הנרות האחרונים (2 בשבועי) ונשאר מעליו.</li>
       <li><b>מהפך, הציון:</b> עשר בדיקות אישור: חציית MACD מעל קו האות, RSI שעלה מעל 50, ‎+DI שחצה מעל ‎-DI, שפל עולה, פריצת השיא המקומי האחרון, ממוצע מהיר (EMA 20 / 10 שבועות) מעל המרכזי, ממוצע מרכזי שכבר מתיישר, נפח פי 1.2 ביום החצייה, OBV מעל ממוצע 20, ומחיר מעל הממוצע הארוך (200 יום / 40 שבועות).</li>
+      <li><b>שפל של חצי שנה:</b> הנמוך של הנר האחרון הוא הנמוך ביותר ב-126 ימי המסחר הקודמים (יומי) או ב-26 השבועות הקודמים (שבועי). כאן הציון הוא <b>עוצמת הירידה</b>, ולא איכות: שפל של שנה, RSI מתחת ל-30, נפח פי 1.5, סגירה ברבע התחתון של הנר, מחיר מתחת לממוצע הארוך, ממוצע 50 יורד, פער פתיחה כלפי מטה, ירידה של 20% מהשיא ב-6 חודשים, MACD מתחת לקו האות, ו-ADX מעל 25 עם ‎-DI מוביל.</li>
       <li><b>פריצות, הציון (0–100):</b> עשר בדיקות, 10 נקודות לכל אחת: מגמה מעל ממוצע עולה (50 יום / 10 שבועות), ממוצע קצר מעל ארוך (50/200 יום, 10/30 שבועות), RSI בין 55 ל-80, MACD מעל קו האות ומעל 0, ADX מעל 20 עם +DI מוביל, OBV מעל ממוצע 20, סגירה ברבע העליון של הנר, נפח פי 2 ומעלה, שיא 52 שבועות, ויציאה מכיווץ של רצועות בולינגר.</li>
     </ul>
   </details>
@@ -72,6 +73,7 @@ details.how ul{margin:8px 0 0;padding-inline-start:20px;font-size:14px}
     <div class="seg" role="group" aria-label="סוג סריקה">
       <button data-mode="b" aria-pressed="true">🚀 פריצות</button>
       <button data-mode="r" aria-pressed="false">↗️ מהפך למגמת עלייה</button>
+      <button data-mode="l" aria-pressed="false">📉 שפל של חצי שנה</button>
     </div>
     <div class="seg" role="group" aria-label="טווח">
       <button data-iv="d" aria-pressed="true">יומי</button>
@@ -87,20 +89,20 @@ details.how ul{margin:8px 0 0;padding-inline-start:20px;font-size:14px}
     <thead><tr>
       <th data-k="tk">סימבול</th><th data-k="nm">חברה</th><th data-k="sec">סקטור</th>
       <th data-k="px">מחיר</th><th data-k="chg">שינוי</th><th data-k="above" id="th-above">מעל הרמה</th>
-      <th data-k="vr" id="th-vr">נפח ביחס לממוצע</th><th data-k="rsi">RSI</th><th data-k="x3" id="th-x3">ADX</th><th data-k="score" aria-sort="descending">ציון</th>
+      <th data-k="vr" id="th-vr">נפח ביחס לממוצע</th><th data-k="rsi">RSI</th><th data-k="x3" id="th-x3">ADX</th><th data-k="score" id="th-sc" aria-sort="descending">ציון</th>
     </tr></thead>
     <tbody id="tb"><tr><td colspan="10" class="empty">טוען…</td></tr></tbody>
   </table></div>
-  <p class="note" id="foot">הסריקה (כל השוק, כ-5,000 מניות; נשארות רק מניות מעל $5 עם מחזור יומי מעל $5 מיליון) רצה אוטומטית בכל ערב מסחר בשעה 00:30 שעון ישראל, אחרי סגירת וול סטריט. הכפתור "הרץ סריקה עכשיו" פותח את GitHub: לוחצים שם Run workflow, ואחרי כ-10 דקות מרעננים את העמוד. נתוני מחיר מ-Yahoo Finance. פריצה טכנית היא תיאור של תנועת המחיר, לא המלצה לקנות.</p>
+  <p class="note" id="foot">הסריקה (כל השוק, כ-5,000 מניות; נשארות רק מניות מעל $5 עם מחזור יומי מעל $5 מיליון) רצה אוטומטית בכל ערב מסחר בשעה 00:30 שעון ישראל, אחרי סגירת וול סטריט. הכפתור "הרץ סריקה עכשיו" פותח את GitHub: לוחצים שם Run workflow, ואחרי כ-10 דקות מרעננים את העמוד. נתוני מחיר מ-Yahoo Finance. הרשימות מתארות תנועת מחיר, ואינן המלצה לקנות או למכור.</p>
 </div></section>
 <script>
 {
 const $=s=>document.querySelector(s);
 const st={mode:"b",iv:"d",min:70,ix:"",q:"",k:"score",dir:-1,open:null};
 try{Object.assign(st,JSON.parse(localStorage.getItem("scan-state")||"{}"));st.open=null}catch(e){}
-{const m=new URLSearchParams(location.search).get("mode");if(m==="rev")st.mode="r";if(m==="brk")st.mode="b"}
-const key=()=>(st.mode==="r"?"r":"")+st.iv;
-const prep=x=>Object.assign(x,{x3:st.mode==="r"?x.dd:x.adx});
+{const m=new URLSearchParams(location.search).get("mode");if(m==="rev"){st.mode="r";st.min=Math.min(st.min,60)}if(m==="brk")st.mode="b";if(m==="low"){st.mode="l";st.min=0}}
+const key=()=>(st.mode==="r"?"r":st.mode==="l"?"l":"")+st.iv;
+const prep=x=>Object.assign(x,{x3:st.mode==="b"?x.adx:x.dd});
 const save=()=>{try{localStorage.setItem("scan-state",JSON.stringify(st))}catch(e){}};
 let S=null;
 const f=(x,d=2)=>x==null?"–":Number(x).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -115,25 +117,25 @@ function rows(){
 function render(){
   document.querySelectorAll("[data-iv]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.iv===st.iv));
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===st.mode));
-  const R=st.mode==="r";
-  $("#th-above").textContent=R?"מעל הממוצע":"מעל הרמה";$("#th-vr").textContent=R?"נפח ביום החצייה":"נפח ביחס לממוצע";$("#th-x3").textContent=R?"מהשיא השנתי":"ADX";
+  const R=st.mode==="r",L=st.mode==="l";
+  $("#th-above").textContent=L?"מול השפל הקודם":R?"מעל הממוצע":"מעל הרמה";$("#th-vr").textContent=R?"נפח ביום החצייה":"נפח ביחס לממוצע";$("#th-x3").textContent=L?"מהשיא ב-6 חודשים":R?"מהשיא השנתי":"ADX";$("#th-sc").textContent=L?"עוצמת ירידה":"ציון";
   document.querySelectorAll("th").forEach(th=>th.dataset.k===st.k?th.setAttribute("aria-sort",st.dir<0?"descending":"ascending"):th.removeAttribute("aria-sort"));
   $("#min").value=st.min;$("#ix").value=st.ix;$("#q").value=st.q;
   if(!S)return;
   const all=S[key()]||[],r=rows(),strong=all.filter(x=>x.score>=70).length,wk=st.iv==="d"?"יומי":"שבועי";
-  $("#h1").textContent=all.length?(R?all.length+" מניות במהפך למגמת עלייה ("+wk+"), "+strong+" מהן בציון 70 ומעלה":all.length+" מניות בפריצה "+(st.iv==="d"?"יומית":"שבועית")+", "+strong+" מהן בציון 70 ומעלה"):(R?"אין מהפכים בטווח ה"+wk+" בסריקה האחרונה":"אין פריצות "+(st.iv==="d"?"יומיות":"שבועיות")+" בסריקה האחרונה");
+  $("#h1").textContent=L?(all.length?all.length+" מניות בשפל של חצי שנה ("+wk+")":"אין מניות בשפל של חצי שנה בטווח ה"+wk):all.length?(R?all.length+" מניות במהפך למגמת עלייה ("+wk+"), "+strong+" מהן בציון 70 ומעלה":all.length+" מניות בפריצה "+(st.iv==="d"?"יומית":"שבועית")+", "+strong+" מהן בציון 70 ומעלה"):(R?"אין מהפכים בטווח ה"+wk+" בסריקה האחרונה":"אין פריצות "+(st.iv==="d"?"יומיות":"שבועיות")+" בסריקה האחרונה");
   const at=new Date(S.at);
-  $("#figs").innerHTML='<div><b>'+(S.liquid||S.scanned)+'</b><span>מניות סחירות נבדקו (מתוך '+S.scanned+')</span></div><div><b>'+(S.d||[]).length+' / '+(S.w||[]).length+'</b><span>פריצות יומי / שבועי</span></div><div><b>'+(S.rd||[]).length+' / '+(S.rw||[]).length+'</b><span>מהפכים יומי / שבועי</span></div><div><b style="font-size:18px">'+at.toLocaleString("he-IL",{dateStyle:"short",timeStyle:"short"})+'</b><span>סריקה אחרונה</span></div>';
-  if(!r.length){$("#tb").innerHTML='<tr><td colspan="10" class="empty">'+(all.length?"אין מניות שעומדות בסינון. נסה ציון נמוך יותר.":"אין פריצות בטווח הזה בסריקה האחרונה.")+'</td></tr>';return}
+  $("#figs").innerHTML='<div><b>'+(S.liquid||S.scanned)+'</b><span>מניות סחירות נבדקו (מתוך '+S.scanned+')</span></div><div><b>'+(S.d||[]).length+' / '+(S.w||[]).length+'</b><span>פריצות יומי / שבועי</span></div><div><b>'+(S.rd||[]).length+' / '+(S.rw||[]).length+'</b><span>מהפכים יומי / שבועי</span></div><div><b>'+(S.ld||[]).length+' / '+(S.lw||[]).length+'</b><span>שפל חצי שנה יומי / שבועי</span></div><div><b style="font-size:18px">'+at.toLocaleString("he-IL",{dateStyle:"short",timeStyle:"short"})+'</b><span>סריקה אחרונה</span></div>';
+  if(!r.length){$("#tb").innerHTML='<tr><td colspan="10" class="empty">'+(all.length?"אין מניות שעומדות בסינון. נסה ציון נמוך יותר.":"אין תוצאות בטווח הזה בסריקה האחרונה.")+'</td></tr>';return}
   $("#tb").innerHTML=r.map(x=>{
     const open=st.open===x.tk;
-    const row='<tr class="row" data-tk="'+esc(x.tk)+'" aria-expanded="'+open+'"><td><span class="tk">'+esc(x.tk)+'</span></td><td>'+esc(x.nm)+'</td><td><span class="tag">'+esc(x.sec||"–")+'</span></td><td class="num">$'+f(x.px)+'</td><td class="num '+(x.chg>=0?"up":"")+'">'+(x.chg>=0?"+":"")+f(x.chg)+'%</td><td class="num">+'+f(x.above)+'%</td><td class="num">×'+f(x.vr,1)+'</td><td class="num">'+f(x.rsi,0)+'</td><td class="num">'+(R?f(x.dd,1)+'%':f(x.adx,0))+'</td><td><div class="sc"><b>'+x.score+'</b><i style="width:'+(x.score*0.6)+'px"></i></div></td></tr>';
-    const head=R?'חצייה מעל ממוצע '+(st.iv==="d"?"50 יום":"30 שבועות")+' ($'+f(x.ma)+') '+(x.bars===0?"בנר האחרון":"לפני "+x.bars+" נרות")+', '+f(Math.abs(x.dd),1)+'% מתחת לשיא השנתי. נר של '+esc(x.date)+'. ':'פריצה מעל $'+f(x.lvl)+' (שיא '+(st.iv==="d"?"20 ימים":"20 שבועות")+'), נר של '+esc(x.date)+'. ';
+    const row='<tr class="row" data-tk="'+esc(x.tk)+'" aria-expanded="'+open+'"><td><span class="tk">'+esc(x.tk)+'</span></td><td>'+esc(x.nm)+'</td><td><span class="tag">'+esc(x.sec||"–")+'</span></td><td class="num">$'+f(x.px)+'</td><td class="num '+(x.chg>=0?"up":"")+'">'+(x.chg>=0?"+":"")+f(x.chg)+'%</td><td class="num">'+(x.above>=0?"+":"")+f(x.above)+'%</td><td class="num">×'+f(x.vr,1)+'</td><td class="num">'+f(x.rsi,0)+'</td><td class="num">'+(R||L?f(x.dd,1)+'%':f(x.adx,0))+'</td><td><div class="sc"><b>'+x.score+'</b><i style="width:'+(x.score*0.6)+'px'+(L?';background:var(--claret)':'')+'"></i></div></td></tr>';
+    const head=L?'נמוך של $'+f(x.low)+', מתחת לשפל הקודם של $'+f(x.prior)+' ('+(st.iv==="d"?"126 ימים":"26 שבועות")+'). '+f(Math.abs(x.dd),1)+'% מתחת לשיא של חצי השנה. נר של '+esc(x.date)+'. ':R?'חצייה מעל ממוצע '+(st.iv==="d"?"50 יום":"30 שבועות")+' ($'+f(x.ma)+') '+(x.bars===0?"בנר האחרון":"לפני "+x.bars+" נרות")+', '+f(Math.abs(x.dd),1)+'% מתחת לשיא השנתי. נר של '+esc(x.date)+'. ':'פריצה מעל $'+f(x.lvl)+' (שיא '+(st.iv==="d"?"20 ימים":"20 שבועות")+'), נר של '+esc(x.date)+'. ';
     const det=open?'<tr class="det"><td colspan="10"><div>'+head+(x.ix||[]).map(esc).join(" · ")+'</div><ul>'+x.pass.map(p=>'<li class="ok">✓ '+esc(p)+'</li>').join("")+x.fail.map(p=>'<li class="no">'+esc(p)+'</li>').join("")+'</ul><a href="chart.html?tk='+encodeURIComponent(x.tk)+'">📈 פתח גרף טכני</a></td></tr>':"";
     return row+det}).join("");
 }
 document.querySelectorAll("[data-iv]").forEach(b=>b.addEventListener("click",()=>{st.iv=b.dataset.iv;st.open=null;save();render()}));
-document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{st.mode=b.dataset.mode;st.open=null;if(st.mode==="r"&&st.min>60)st.min=60;save();render()}));
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{st.mode=b.dataset.mode;st.open=null;if(st.mode==="r"&&st.min>60)st.min=60;if(st.mode==="l")st.min=0;save();render()}));
 $("#min").addEventListener("change",e=>{st.min=+e.target.value;save();render()});
 $("#ix").addEventListener("change",e=>{st.ix=e.target.value;save();render()});
 $("#q").addEventListener("input",e=>{st.q=e.target.value;save();render()});
