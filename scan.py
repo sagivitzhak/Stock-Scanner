@@ -593,6 +593,11 @@ def main():
                 charted.add(r["tk"])
     prune_chart_files(charted)
     caps.save()
+    try:
+        import fundamentals
+        fundamentals.update(sorted(charted))
+    except Exception as e:
+        log(f"fundamentals failed ({e})")
     out = {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "universe": len(uni),
            "scanned": scanned, "liquid": liquid, "min_mcap": MIN_MCAP, "small": small, "nocap": nocap, "rules": RULES, "rev": REV, "low": LOW, "ob": OB, "charted": sorted(charted), **res}
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")

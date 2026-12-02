@@ -43,6 +43,13 @@ td.v{direction:ltr;text-align:left;white-space:nowrap;padding-inline:6px}
 .s{font-weight:700;white-space:nowrap}.s.bull{color:var(--teal)}.s.bear{color:var(--claret)}.s.neu{color:var(--mute)}
 .note{font-size:12px;color:var(--mute);margin-top:10px}
 .msg{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line)}
+.fund{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px}
+.fund h2{font-size:18px;margin:0 0 4px}
+.fund .about{font-size:14px;color:var(--mute);margin:0 0 12px;direction:ltr;text-align:left;max-width:110ch}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 22px}
+.fgrid h3{font-size:14px;margin:0 0 4px;color:var(--mute);font-weight:700}
+.fgrid table td:first-child{padding-inline-end:8px}
+.up{color:var(--teal)}.dn{color:var(--claret)}
 @media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -73,6 +80,7 @@ td.v{direction:ltr;text-align:left;white-space:nowrap;padding-inline:6px}
       </div>
     </aside>
   </div>
+  <section class="fund" id="fund" hidden></section>
   <p class="note" id="foot"></p>
 </div></section>
 
@@ -107,6 +115,7 @@ if(typeof module!=="undefined")module.exports={TA,aggregate,weekKey};
 const D=window.DATA||{events:[],extra:[],live:{}};
 const LW=window.LightweightCharts;
 const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const css=(n,a=1)=>{const el=document.createElement("i");el.style.color="var("+n+")";document.body.appendChild(el);const c=getComputedStyle(el).color;el.remove();const m=c.match(/[\d.]+/g)||[136,136,136];return "rgba("+m[0]+","+m[1]+","+m[2]+","+a+")"};
 const IND=[
  {id:"sma",nm:"ממוצעים נעים SMA 50/200",def:1},
@@ -151,8 +160,36 @@ async function load(){
     const r=await fetch("ohlc/"+st.tk+".json",{cache:"no-cache"});
     if(!r.ok)throw new Error(r.status);
     RAW=await r.json();
-  }catch(e){RAW=null;$("#charts").innerHTML='<div class="msg">אין עדיין נתוני מחיר ל-'+st.tk+'. הם נוצרים בריצה היומית של העדכון.</div>';clearSig();return}
+  }catch(e){$("#fund").hidden=true;RAW=null;$("#charts").innerHTML='<div class="msg">אין עדיין נתוני מחיר ל-'+st.tk+'. הם נוצרים בריצה היומית של העדכון.</div>';clearSig();return}
   draw();
+  fundamentals();
+}
+let FUND=null;
+async function fundamentals(){
+  const box=$("#fund");
+  if(!FUND){try{const r=await fetch("fundamentals.json",{cache:"no-cache"});FUND=r.ok?await r.json():{}}catch(e){FUND={}}}
+  const F=FUND[st.tk]||FUND[st.tk.replace("-",".")];
+  if(!F){box.hidden=false;box.innerHTML='<h2>נתונים פונדמנטליים</h2><p class="note">אין עדיין נתונים פונדמנטליים ל-'+esc(st.tk)+'. הם נאספים בריצה היומית של העדכון ובסריקה הלילית.</p>';return}
+  const num=(x,d=2)=>Number(x).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
+  const big=x=>x==null?null:(x<0?"-":"")+"$"+(Math.abs(x)>=1e12?num(Math.abs(x)/1e12)+"T":Math.abs(x)>=1e9?num(Math.abs(x)/1e9)+"B":Math.abs(x)>=1e6?num(Math.abs(x)/1e6,1)+"M":num(Math.abs(x),0));
+  const pct=(x,sign)=>x==null?null:'<span class="'+(sign?(x>=0?"up":"dn"):"")+'">'+(sign&&x>0?"+":"")+num(x*100,1)+"%</span>";
+  const x_=(x,d=1)=>x==null?null:num(x,d);
+  const usd=x=>x==null?null:"$"+num(x);
+  const px=RAW&&RAW.d&&RAW.d.length?RAW.d[RAW.d.length-1][4]:F.px;
+  const REC={strong_buy:"קנייה חזקה",buy:"קנייה",hold:"החזק",underperform:"תשואת חסר",sell:"מכירה",none:null};
+  const up=F.tgt&&px?F.tgt/px-1:null;
+  const dy=F.dr&&px?F.dr/px:null;
+  const G=[
+    ["החברה",[["סקטור",esc(F.sec||"")||null],["ענף",esc(F.ind||"")||null],["מדינה",esc(F.cty||"")||null],["עובדים",F.emp?num(F.emp,0):null],["דוח הבא",F.next||null],["אתר",F.web?'<a href="'+esc(F.web)+'" target="_blank" rel="noopener">'+esc(F.web.replace(/^https?:\/\/(www\.)?/,""))+'</a>':null]]],
+    ["שווי ותמחור",[["שווי שוק",big(F.mc)],["שווי פירמה (EV)",big(F.ev)],["מכפיל רווח (P/E)",x_(F.pe)],["מכפיל רווח עתידי",x_(F.fpe)],["PEG",x_(F.peg,2)],["מכפיל הון (P/B)",x_(F.pb)],["מכפיל מכירות (P/S)",x_(F.ps)],["EV/EBITDA",x_(F.evebitda)]]],
+    ["צמיחה ורווחיות",[["הכנסות (12 חודשים)",big(F.rev)],["צמיחת הכנסות (שנתית)",pct(F.revg,1)],["צמיחת רווח (שנתית)",pct(F.epsg,1)],["רווח למניה / צפוי",F.eps!=null||F.feps!=null?(F.eps!=null?usd(F.eps):"–")+" / "+(F.feps!=null?usd(F.feps):"–"):null],["שולי רווח גולמי",pct(F.gm)],["שולי רווח תפעולי",pct(F.om,1)],["שולי רווח נקי",pct(F.nm_,1)],["תשואה על ההון (ROE)",pct(F.roe,1)]]],
+    ["מאזן ותזרים",[["מזומן",big(F.cash)],["חוב",big(F.debt)],["חוב להון",F.de!=null?num(F.de/100,2)+"x":null],["יחס שוטף",x_(F.cr,2)],["תזרים חופשי (FCF)",big(F.fcf)],["תשואת דיבידנד",dy!=null?num(dy*100,2)+"%":null],["יחס חלוקה",pct(F.payout)]]],
+    ["אנליסטים ומסחר",[["מחיר יעד ממוצע",F.tgt?usd(F.tgt)+(up!=null?" ("+pct(up,1)+")":""):null],["טווח יעדים",F.tgtl&&F.tgth?usd(F.tgtl)+" – "+usd(F.tgth):null],["המלצה",F.rec?(REC[F.rec]||esc(F.rec))+(F.nan?" ("+F.nan+" אנליסטים)":""):null],["טווח 52 שבועות",F.lo52&&F.hi52?usd(F.lo52)+" – "+usd(F.hi52):null],["בטא",x_(F.beta,2)],["מוסדיים",pct(F.inst)],["בעלי עניין",pct(F.ins)],["שורט מהמניות הצפות",pct(F.short)]]]
+  ];
+  box.hidden=false;
+  box.innerHTML='<h2>נתונים פונדמנטליים'+(F.nm?' · '+esc(F.nm):'')+'</h2>'+(F.sum?'<p class="about">'+esc(F.sum)+'</p>':'')+
+    '<div class="fgrid">'+G.map(([t,rows])=>{const r=rows.filter(x=>x[1]!=null);return r.length?'<div><h3>'+t+'</h3><table>'+r.map(x=>'<tr><td>'+x[0]+'</td><td class="v">'+x[1]+'</td></tr>').join("")+'</table></div>':""}).join("")+'</div>'+
+    '<p class="note">נתונים מ-Yahoo Finance, נכון ל-'+esc(F.at)+'. צמיחה שנתית: הרבעון האחרון מול אותו רבעון אשתקד. אינו ייעוץ השקעות.</p>';
 }
 function clearSig(){$("#sig").innerHTML="";$("#score").textContent="–"}
 

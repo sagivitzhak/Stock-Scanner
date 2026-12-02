@@ -294,7 +294,13 @@ def build():
         log(f"yfinance: {len(fetch)} tickers")
         try:
             live.update(fetch_yf(fetch))
-            export_ohlc(sorted(set(fetch) | {x["tk"] for x in extra if x.get("t") != "m"}))
+            charted = sorted(set(fetch) | {x["tk"] for x in extra if x.get("t") != "m"})
+            export_ohlc(charted)
+            try:
+                import fundamentals
+                fundamentals.update(charted)
+            except Exception as e:
+                log(f"fundamentals failed ({e})")
         except ImportError:
             log("yfinance not installed, keeping previous live data")
 
