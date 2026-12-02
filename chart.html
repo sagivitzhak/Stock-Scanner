@@ -180,7 +180,7 @@ async function fundamentals(){
   const up=F.tgt&&px?F.tgt/px-1:null;
   const dy=F.dr&&px?F.dr/px:null;
   const G=[
-    ["החברה",[["סקטור",esc(F.sec||"")||null],["ענף",esc(F.ind||"")||null],["מדינה",esc(F.cty||"")||null],["עובדים",F.emp?num(F.emp,0):null],["דוח הבא",F.next||null],["אתר",F.web?'<a href="'+esc(F.web)+'" target="_blank" rel="noopener">'+esc(F.web.replace(/^https?:\/\/(www\.)?/,""))+'</a>':null]]],
+    ["החברה",[["סקטור",esc(F.sec||"")||null],["ענף",esc(F.ind||"")||null],["מדינה",esc(F.cty||"")||null],["עובדים",F.emp?num(F.emp,0):null],[F.next&&F.next<new Date().toISOString().slice(0,10)?"דוח אחרון":"דוח הבא",F.next||null],["אתר",F.web?'<a href="'+esc(F.web)+'" target="_blank" rel="noopener">'+esc(F.web.replace(/^https?:\/\/(www\.)?/,""))+'</a>':null]]],
     ["שווי ותמחור",[["שווי שוק",big(F.mc)],["שווי פירמה (EV)",big(F.ev)],["מכפיל רווח (P/E)",x_(F.pe)],["מכפיל רווח עתידי",x_(F.fpe)],["PEG",x_(F.peg,2)],["מכפיל הון (P/B)",x_(F.pb)],["מכפיל מכירות (P/S)",x_(F.ps)],["EV/EBITDA",x_(F.evebitda)]]],
     ["צמיחה ורווחיות",[["הכנסות (12 חודשים)",big(F.rev)],["צמיחת הכנסות (שנתית)",pct(F.revg,1)],["צמיחת רווח (שנתית)",pct(F.epsg,1)],["רווח למניה / צפוי",F.eps!=null||F.feps!=null?(F.eps!=null?usd(F.eps):"–")+" / "+(F.feps!=null?usd(F.feps):"–"):null],["שולי רווח גולמי",pct(F.gm)],["שולי רווח תפעולי",pct(F.om,1)],["שולי רווח נקי",pct(F.nm_,1)],["תשואה על ההון (ROE)",pct(F.roe,1)]]],
     ["מאזן ותזרים",[["מזומן",big(F.cash)],["חוב",big(F.debt)],["חוב להון",F.de!=null?num(F.de/100,2)+"x":null],["יחס שוטף",x_(F.cr,2)],["תזרים חופשי (FCF)",big(F.fcf)],["תשואת דיבידנד",dy!=null?num(dy*100,2)+"%":null],["יחס חלוקה",pct(F.payout)]]],
