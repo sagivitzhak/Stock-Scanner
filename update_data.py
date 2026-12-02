@@ -298,7 +298,12 @@ def build():
             export_ohlc(charted)
             try:
                 import fundamentals
-                fundamentals.update(charted)
+                scanned = []
+                try:  # stocks the nightly scanner charted get fundamentals here too (Yahoo often refuses them right after the big scan)
+                    scanned = json.loads((ROOT / "scan.json").read_text(encoding="utf-8")).get("charted", [])
+                except Exception:
+                    pass
+                fundamentals.update(sorted(set(charted) | set(scanned)))
             except Exception as e:
                 log(f"fundamentals failed ({e})")
         except ImportError:
