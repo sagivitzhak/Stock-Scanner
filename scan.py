@@ -6,6 +6,7 @@ Two scans on the same data:
   reversal  - a falling trend that just turned up: price crossed above a moving average
               that was still declining, confirmed by momentum, structure and volume.
   6m low    - the last bar made the lowest low of the past ~6 months (126 days / 26 weeks).
+  overbought - RSI(14) at 70 or above on the last bar; the score measures how stretched the rally is.
 Every other indicator adds to a 0-100 score so the strongest setups sort first.
 
 Run:  python scan.py            (downloads prices with yfinance)
@@ -45,6 +46,9 @@ REV = {
 }
 LOW = {"d": {"n": 126, "year": 252, "ma": 50, "long": 200, "vol_avg": 20},
        "w": {"n": 26, "year": 52, "ma": 10, "long": 40, "vol_avg": 10}}
+# overbought: RSI(14) at or above `rsi` on the last bar; stretch = % above the 20-bar average, run = bars for the gain test
+OB = {"d": {"rsi": 70, "ma": 20, "stretch": 10, "run": 20, "gain": 20, "year": 252, "vol_avg": 20},
+      "w": {"rsi": 70, "ma": 10, "stretch": 15, "run": 10, "gain": 30, "year": 52, "vol_avg": 10}}
 SKIP_NAME = re.compile(r"warrant|\bunits?\b|\brights?\b|preferred|\bnotes?\b|debenture|%|acquisition corp|\bspac\b"
                        r"|\betns?\b|leveraged|inverse|\bfund\b|\bindex\b|\bdue \d{4}", re.I)
 
@@ -413,6 +417,62 @@ def evaluate_low(df, rule, vol_adj=1.0):
     }
 
 
+def evaluate_overbought(df, rule, vol_adj=1.0):
+    """RSI(14) is at or above the overbought line on the last bar. Returns a dict, or None.
+    The score measures how stretched the rally is (the higher, the hotter), not whether to buy or sell."""
+    df = df.dropna(subset=["Close", "High", "Low"])
+    n = len(df)
+    if n < max(rule["run"], rule["ma"], 20) + 15:
+        return None
+    c, h, l, v = df["Close"], df["High"], df["Low"], df["Volume"].fillna(0)
+    ind = indicators(df)
+    last = ind.iloc[-1]
+    rsi = float(last["rsi"])
+    if np.isnan(rsi) or rsi < rule["rsi"]:
+        return None
+    px = float(c.iloc[-1])
+    ma = c.rolling(rule["ma"]).mean()
+    mid, sd = c.rolling(20).mean(), c.rolling(20).std(ddof=0)
+    lo14, hi14 = l.rolling(14).min(), h.rolling(14).max()
+    stoch = 100 * (c - lo14) / (hi14 - lo14)
+    vavg = v.shift(1).rolling(rule["vol_avg"]).mean().iloc[-1]
+    vr = v.iloc[-1] * vol_adj / vavg if vavg else 0
+    run = rule["run"]
+    gain = (px / float(c.iloc[-run - 1]) - 1) * 100
+    above = (px / float(ma.iloc[-1]) - 1) * 100
+    yr = min(n - 1, rule["year"])
+    ups = int((c.diff().iloc[-5:] > 0).sum())
+    # bearish divergence: price at a new 20-bar high while RSI is below its 20-bar peak
+    div = bool(h.iloc[-1] >= h.iloc[-20:].max() and rsi < ind["rsi"].iloc[-20:-1].max() - 3)
+    checks = {
+        "RSI מעל 80 (קיצוני)": bool(rsi >= 80),
+        "סטוכסטי מעל 80": bool(stoch.iloc[-1] >= 80),
+        "סגירה מעל רצועת בולינגר העליונה": bool(px > mid.iloc[-1] + 2 * sd.iloc[-1]),
+        f"{rule['stretch']}%+ מעל ממוצע {rule['ma']}": bool(above >= rule["stretch"]),
+        f"עלייה של {rule['gain']}%+ ב-{run} נרות": bool(gain >= rule["gain"]),
+        "4+ נרות עולים מתוך 5 האחרונים": bool(ups >= 4),
+        "RSI מעל 70 כבר 5 נרות": bool((ind["rsi"].iloc[-5:] >= 70).all()),
+        "שיא 52 שבועות": bool(h.iloc[-1] >= h.iloc[-yr - 1:].max()),
+        "נפח פי 1.5 ומעלה": bool(vr >= 1.5),
+        "סטייה שלילית ב-RSI (סימן להתעייפות)": div,
+    }
+    return {
+        "px": round(px, 2),
+        "chg": round(float((px / c.iloc[-2] - 1) * 100), 2),
+        "ma": round(float(ma.iloc[-1]), 2),
+        "above": round(above, 2),
+        "dd": round(gain, 1),
+        "stoch": round(float(stoch.iloc[-1]), 1) if not np.isnan(stoch.iloc[-1]) else None,
+        "vr": round(float(vr), 2),
+        "rsi": round(rsi, 1),
+        "adx": round(float(last["adx"]), 1) if not np.isnan(last["adx"]) else None,
+        "score": round(100 * sum(checks.values()) / len(checks)),
+        "pass": [k for k, ok in checks.items() if ok],
+        "fail": [k for k, ok in checks.items() if not ok],
+        "date": df.index[-1].strftime("%Y-%m-%d"),
+    }
+
+
 def to_weekly(df):
     """Weekly bars ending Friday, plus how many trading days the last (maybe partial) week has."""
     g = df.resample("W-FRI")
@@ -482,7 +542,7 @@ def prune_chart_files(keep):
 
 def main():
     uni = load_universe()
-    res = {"d": [], "w": [], "rd": [], "rw": [], "ld": [], "lw": []}
+    res = {"d": [], "w": [], "rd": [], "rw": [], "ld": [], "lw": [], "od": [], "ow": []}
     caps = MarketCaps()
     keep_frames, scanned, liquid, small, nocap = {}, 0, 0, 0, 0
     for frames in download_chunks(sorted(uni)):
@@ -508,7 +568,8 @@ def main():
             wk, days = to_weekly(df)
             jobs = (("d", evaluate, df, RULES["d"], 1.0), ("w", evaluate, wk, RULES["w"], 5 / days),
                     ("rd", evaluate_reversal, df, REV["d"], 1.0), ("rw", evaluate_reversal, wk, REV["w"], 5 / days),
-                    ("ld", evaluate_low, df, LOW["d"], 1.0), ("lw", evaluate_low, wk, LOW["w"], 5 / days))
+                    ("ld", evaluate_low, df, LOW["d"], 1.0), ("lw", evaluate_low, wk, LOW["w"], 5 / days),
+                    ("od", evaluate_overbought, df, OB["d"], 1.0), ("ow", evaluate_overbought, wk, OB["w"], 5 / days))
             hit = False
             for key_, fn, data, rule, adj in jobs:
                 try:
@@ -533,10 +594,10 @@ def main():
     prune_chart_files(charted)
     caps.save()
     out = {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "universe": len(uni),
-           "scanned": scanned, "liquid": liquid, "min_mcap": MIN_MCAP, "small": small, "nocap": nocap, "rules": RULES, "rev": REV, "low": LOW, "charted": sorted(charted), **res}
+           "scanned": scanned, "liquid": liquid, "min_mcap": MIN_MCAP, "small": small, "nocap": nocap, "rules": RULES, "rev": REV, "low": LOW, "ob": OB, "charted": sorted(charted), **res}
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
     log(f"universe {len(uni)}, scanned {scanned}, kept {liquid} (cap < $2B: {small}, no cap: {nocap}); breakouts d{len(res['d'])} w{len(res['w'])}; "
-        f"reversals d{len(res['rd'])} w{len(res['rw'])}; 6m lows d{len(res['ld'])} w{len(res['lw'])}")
+        f"reversals d{len(res['rd'])} w{len(res['rw'])}; 6m lows d{len(res['ld'])} w{len(res['lw'])}; overbought d{len(res['od'])} w{len(res['ow'])}")
 
 
 if __name__ == "__main__":
