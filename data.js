@@ -1,5 +1,5 @@
 window.DATA={
-"updated": "2026-12-02T11:37:31Z",
+"updated": "2026-12-02T13:47:46Z",
 "events": [
 {
 "id": "nvda",
@@ -84,7 +84,7 @@ window.DATA={
 "-12.8%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 },
 {
 "id": "tgt",
@@ -153,10 +153,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"+89.0%"
+"+88.4%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 },
 {
 "id": "low",
@@ -228,10 +228,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"-2.7%"
+"-4.1%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 },
 {
 "id": "panw",
@@ -304,10 +304,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"+112.7%"
+"+105.3%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 },
 {
 "id": "wmt",
@@ -383,10 +383,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"+15.7%"
+"+11.3%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 },
 {
 "id": "intu",
@@ -458,10 +458,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"-57.4%"
+"-57.7%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 },
 {
 "id": "capr",
@@ -535,10 +535,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"-68.2%"
+"-93.6%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 },
 {
 "id": "vrtx",
@@ -608,10 +608,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"+19.5%"
+"+12.2%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 },
 {
 "id": "cogt",
@@ -680,10 +680,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"-2.3%"
+"-1.0%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 },
 {
 "id": "cort",
@@ -764,10 +764,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"-16.8%"
+"-16.9%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z",
+"liveAt": "2026-12-02T13:47Z",
 "em": {
 "pct": 22.8,
 "exp": "2026-12-18",
@@ -817,10 +817,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"+23.7%"
+"+23.6%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 },
 {
 "id": "adbe-20261209",
@@ -865,10 +865,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"-29.9%"
+"-31.7%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z",
+"liveAt": "2026-12-02T13:47Z",
 "em": {
 "pct": 10.4,
 "exp": "2026-12-11",
@@ -918,10 +918,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"+98.7%"
+"+113.1%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 },
 {
 "id": "amzn-20270204",
@@ -966,10 +966,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"+10.4%"
+"+13.0%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 },
 {
 "id": "avgo-20261209",
@@ -1017,7 +1017,7 @@ window.DATA={
 "-10.2%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z",
+"liveAt": "2026-12-02T13:47Z",
 "em": {
 "pct": 10.0,
 "exp": "2026-12-11",
@@ -1067,10 +1067,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"+17.1%"
+"+16.8%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z",
+"liveAt": "2026-12-02T13:47Z",
 "em": {
 "pct": 4.2,
 "exp": "2026-12-11",
@@ -1120,10 +1120,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"-17.5%"
+"-18.5%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z",
+"liveAt": "2026-12-02T13:47Z",
 "em": {
 "pct": 10.1,
 "exp": "2026-12-04",
@@ -1176,7 +1176,7 @@ window.DATA={
 "-6.1%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 },
 {
 "id": "meta-20270127",
@@ -1221,10 +1221,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"-2.1%"
+"+1.3%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 },
 {
 "id": "msft-20270127",
@@ -1269,10 +1269,10 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"-0.6%"
+"-0.5%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 },
 {
 "id": "mu-20261217",
@@ -1320,9 +1320,9 @@ window.DATA={
 "+212.4%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z",
+"liveAt": "2026-12-02T13:47Z",
 "em": {
-"pct": 14.1,
+"pct": 14.0,
 "exp": "2026-12-18",
 "strike": 730.0
 }
@@ -1370,12 +1370,12 @@ window.DATA={
 ],
 [
 "שינוי ב-52 שבועות",
-"-45.1%"
+"-47.4%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z",
+"liveAt": "2026-12-02T13:47Z",
 "em": {
-"pct": 15.7,
+"pct": 15.3,
 "exp": "2026-12-18",
 "strike": 109.0
 }
@@ -1426,7 +1426,7 @@ window.DATA={
 "-5.0%"
 ]
 ],
-"liveAt": "2026-12-02T11:37Z"
+"liveAt": "2026-12-02T13:47Z"
 }
 ],
 "extra": [
@@ -1489,8 +1489,8 @@ window.DATA={
 "upside": -1.1,
 "rating": "buy",
 "analysts": 38,
-"chg52": 23.7,
-"at": "2026-12-02T11:37Z"
+"chg52": 23.6,
+"at": "2026-12-02T13:47Z"
 },
 "ADBE": {
 "name": "Adobe Inc.",
@@ -1507,8 +1507,8 @@ window.DATA={
 "upside": 19.1,
 "rating": "hold",
 "analysts": 33,
-"chg52": -29.9,
-"at": "2026-12-02T11:37Z"
+"chg52": -31.7,
+"at": "2026-12-02T13:47Z"
 },
 "AMD": {
 "name": "Advanced Micro Devices, Inc.",
@@ -1525,8 +1525,8 @@ window.DATA={
 "upside": 39.5,
 "rating": "strong_buy",
 "analysts": 49,
-"chg52": 98.7,
-"at": "2026-12-02T11:37Z"
+"chg52": 113.1,
+"at": "2026-12-02T13:47Z"
 },
 "AMZN": {
 "name": "Amazon.com, Inc.",
@@ -1543,8 +1543,8 @@ window.DATA={
 "upside": 24.4,
 "rating": "strong_buy",
 "analysts": 59,
-"chg52": 10.4,
-"at": "2026-12-02T11:37Z"
+"chg52": 13.0,
+"at": "2026-12-02T13:47Z"
 },
 "AVGO": {
 "name": "Broadcom Inc.",
@@ -1562,7 +1562,7 @@ window.DATA={
 "rating": "strong_buy",
 "analysts": 47,
 "chg52": -10.2,
-"at": "2026-12-02T11:37Z"
+"at": "2026-12-02T13:47Z"
 },
 "BBY": {
 "name": "Best Buy Co., Inc.",
@@ -1579,8 +1579,8 @@ window.DATA={
 "upside": -3.6,
 "rating": "hold",
 "analysts": 21,
-"chg52": 37.2,
-"at": "2026-12-02T11:37Z"
+"chg52": 39.3,
+"at": "2026-12-02T13:47Z"
 },
 "COST": {
 "name": "Costco Wholesale Corporation",
@@ -1597,8 +1597,8 @@ window.DATA={
 "upside": 1.0,
 "rating": "none",
 "analysts": 36,
-"chg52": 17.1,
-"at": "2026-12-02T11:37Z"
+"chg52": 16.8,
+"at": "2026-12-02T13:47Z"
 },
 "CRM": {
 "name": "Salesforce, Inc.",
@@ -1615,8 +1615,8 @@ window.DATA={
 "upside": 44.6,
 "rating": "buy",
 "analysts": 53,
-"chg52": -17.5,
-"at": "2026-12-02T11:37Z"
+"chg52": -18.5,
+"at": "2026-12-02T13:47Z"
 },
 "GOOGL": {
 "name": "Alphabet Inc.",
@@ -1634,7 +1634,7 @@ window.DATA={
 "rating": "strong_buy",
 "analysts": 54,
 "chg52": -6.1,
-"at": "2026-12-02T11:37Z"
+"at": "2026-12-02T13:47Z"
 },
 "INTU": {
 "name": "Intuit Inc.",
@@ -1651,8 +1651,8 @@ window.DATA={
 "upside": 30.1,
 "rating": "buy",
 "analysts": 32,
-"chg52": -57.4,
-"at": "2026-12-02T11:37Z"
+"chg52": -57.7,
+"at": "2026-12-02T13:47Z"
 },
 "LOW": {
 "name": "Lowe's Companies, Inc.",
@@ -1669,8 +1669,8 @@ window.DATA={
 "upside": 5.6,
 "rating": "buy",
 "analysts": 33,
-"chg52": -2.7,
-"at": "2026-12-02T11:37Z"
+"chg52": -4.1,
+"at": "2026-12-02T13:47Z"
 },
 "META": {
 "name": "Meta Platforms, Inc.",
@@ -1687,8 +1687,8 @@ window.DATA={
 "upside": 30.3,
 "rating": "strong_buy",
 "analysts": 58,
-"chg52": -2.1,
-"at": "2026-12-02T11:37Z"
+"chg52": 1.3,
+"at": "2026-12-02T13:47Z"
 },
 "MSFT": {
 "name": "Microsoft Corporation",
@@ -1705,8 +1705,8 @@ window.DATA={
 "upside": 33.8,
 "rating": "strong_buy",
 "analysts": 54,
-"chg52": -0.6,
-"at": "2026-12-02T11:37Z"
+"chg52": -0.5,
+"at": "2026-12-02T13:47Z"
 },
 "MU": {
 "name": "Micron Technology, Inc.",
@@ -1724,7 +1724,7 @@ window.DATA={
 "rating": "strong_buy",
 "analysts": 45,
 "chg52": 212.4,
-"at": "2026-12-02T11:37Z"
+"at": "2026-12-02T13:47Z"
 },
 "NVDA": {
 "name": "NVIDIA Corporation",
@@ -1742,7 +1742,7 @@ window.DATA={
 "rating": "buy",
 "analysts": 58,
 "chg52": -12.8,
-"at": "2026-12-02T11:37Z"
+"at": "2026-12-02T13:47Z"
 },
 "ORCL": {
 "name": "Oracle Corporation",
@@ -1759,8 +1759,8 @@ window.DATA={
 "upside": 116.2,
 "rating": "strong_buy",
 "analysts": 40,
-"chg52": -45.1,
-"at": "2026-12-02T11:37Z"
+"chg52": -47.4,
+"at": "2026-12-02T13:47Z"
 },
 "PANW": {
 "name": "Palo Alto Networks, Inc.",
@@ -1777,8 +1777,8 @@ window.DATA={
 "upside": 3.7,
 "rating": "buy",
 "analysts": 51,
-"chg52": 112.7,
-"at": "2026-12-02T11:37Z"
+"chg52": 105.3,
+"at": "2026-12-02T13:47Z"
 },
 "TGT": {
 "name": "Target Corporation",
@@ -1795,8 +1795,8 @@ window.DATA={
 "upside": 0.7,
 "rating": "buy",
 "analysts": 35,
-"chg52": 89.0,
-"at": "2026-12-02T11:37Z"
+"chg52": 88.4,
+"at": "2026-12-02T13:47Z"
 },
 "TSLA": {
 "name": "Tesla, Inc.",
@@ -1814,7 +1814,7 @@ window.DATA={
 "rating": "buy",
 "analysts": 41,
 "chg52": -5.0,
-"at": "2026-12-02T11:37Z"
+"at": "2026-12-02T13:47Z"
 },
 "WMT": {
 "name": "Walmart Inc.",
@@ -1824,15 +1824,15 @@ window.DATA={
 "epsHi": 0.83,
 "rev": 200291962810.0,
 "price": 127.35,
-"mcap": 1013461352448.0,
+"mcap": 1008417177600.0,
 "pe": 46.1,
 "fpe": 39.4,
 "target": 136.8,
 "upside": 7.4,
 "rating": "buy",
 "analysts": 41,
-"chg52": 15.7,
-"at": "2026-12-02T11:37Z"
+"chg52": 11.3,
+"at": "2026-12-02T13:47Z"
 },
 "CAPR": {
 "name": "Capricor Therapeutics, Inc.",
@@ -1849,8 +1849,8 @@ window.DATA={
 "upside": 314.5,
 "rating": "hold",
 "analysts": 4,
-"chg52": -68.2,
-"at": "2026-12-02T11:37Z"
+"chg52": -93.6,
+"at": "2026-12-02T13:47Z"
 },
 "COGT": {
 "name": "Cogent Biosciences, Inc.",
@@ -1867,8 +1867,8 @@ window.DATA={
 "upside": 55.9,
 "rating": "strong_buy",
 "analysts": 11,
-"chg52": -2.3,
-"at": "2026-12-02T11:37Z"
+"chg52": -1.0,
+"at": "2026-12-02T13:47Z"
 },
 "CORT": {
 "name": "Corcept Therapeutics Incorporat",
@@ -1885,8 +1885,8 @@ window.DATA={
 "upside": 105.2,
 "rating": "none",
 "analysts": 5,
-"chg52": -16.8,
-"at": "2026-12-02T11:37Z"
+"chg52": -16.9,
+"at": "2026-12-02T13:47Z"
 },
 "VRTX": {
 "name": "Vertex Pharmaceuticals Incorpor",
@@ -1903,8 +1903,8 @@ window.DATA={
 "upside": 14.6,
 "rating": "buy",
 "analysts": 28,
-"chg52": 19.5,
-"at": "2026-12-02T11:37Z"
+"chg52": 12.2,
+"at": "2026-12-02T13:47Z"
 }
 },
 "alerts": [
