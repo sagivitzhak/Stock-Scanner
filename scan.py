@@ -9,6 +9,7 @@ Two scans on the same data:
 Every other indicator adds to a 0-100 score so the strongest setups sort first.
 
 Run:  python scan.py            (downloads prices with yfinance)
+Only stocks with price >= $5, $5M+ daily volume and market cap >= $2B are scored.
 Out:  scan.json  +  ohlc/<TICKER>.json for listed stocks that have no chart file yet
 """
 import io
@@ -24,12 +25,15 @@ import pandas as pd
 ROOT = Path(__file__).parent
 OUT = ROOT / "scan.json"
 UNIVERSE_CACHE = ROOT / "universe.json"
+MCAP_CACHE = ROOT / "mcap.json"   # {ticker: [market cap $, "YYYY-MM-DD"]}
 OHLC_DIR = ROOT / "ohlc"
 CHART_FILES_PER_LIST = 60     # chart files written for the top names of each list
 UA = {"User-Agent": "Mozilla/5.0 (catalyst-dashboard scanner)"}
 
 MIN_PRICE = 5.0
 MIN_DOLLAR_VOL = 5e6          # average daily $ volume (20d)
+MIN_MCAP = 2e9                # market cap $2B and above (mid + large caps)
+MCAP_MAX_AGE = 7              # days before a cached market cap is looked up again
 RULES = {
     "d": {"lookback": 20, "vol_avg": 20, "vol_min": 1.3, "trend": 50, "long": 200, "label": "יומי"},
     "w": {"lookback": 20, "vol_avg": 10, "vol_min": 1.3, "trend": 10, "long": 30, "label": "שבועי"},
@@ -141,6 +145,73 @@ def load_universe():
         uni = json.loads(UNIVERSE_CACHE.read_text(encoding="utf-8"))
     log(f"universe: {len(uni)} tickers")
     return uni
+
+
+# ---------------------------------------------------------------- market cap
+def nasdaq_caps():
+    """{ticker: market cap} for every US stock in one call to Nasdaq's screener. Empty on failure."""
+    try:
+        req = urllib.request.Request("https://api.nasdaq.com/api/screener/stocks?tableonly=true&limit=10000&download=true",
+                                     headers={**UA, "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            rows = json.load(r)["data"]["rows"]
+        out = {}
+        for x in rows:
+            try:
+                cap = float(str(x.get("marketCap") or "").replace(",", "") or 0)
+            except ValueError:
+                continue
+            if cap > 0:
+                out[x["symbol"].strip().replace("/", ".").replace("^", ".")] = cap
+        log(f"market caps from nasdaq.com: {len(out)}")
+        return out
+    except Exception as e:
+        log(f"nasdaq.com screener failed ({e})")
+        return {}
+
+
+class MarketCaps:
+    """Market cap per ticker: Nasdaq's screener first, then yfinance for anything missing. Cached in mcap.json."""
+
+    def __init__(self):
+        self.today = dt.date.today()
+        try:
+            self.cache = json.loads(MCAP_CACHE.read_text(encoding="utf-8")) if MCAP_CACHE.exists() else {}
+        except Exception:
+            self.cache = {}
+        stamp = self.today.isoformat()
+        for tk, cap in nasdaq_caps().items():
+            self.cache[tk] = [cap, stamp]
+
+    def fresh(self, tk):
+        v = self.cache.get(tk)
+        return bool(v) and (self.today - dt.date.fromisoformat(v[1])).days <= MCAP_MAX_AGE
+
+    def fill(self, tickers):
+        """Looks up tickers with no fresh cached value via yfinance (threaded)."""
+        need = [t for t in tickers if not self.fresh(t.replace("-", "."))]
+        if not need:
+            return
+        import yfinance as yf
+        from concurrent.futures import ThreadPoolExecutor
+
+        def one(t):
+            try:
+                return t, float(yf.Ticker(t).fast_info["marketCap"] or 0)
+            except Exception:
+                return t, 0.0
+
+        with ThreadPoolExecutor(8) as ex:
+            for t, cap in ex.map(one, need):
+                if cap > 0:
+                    self.cache[t.replace("-", ".")] = [cap, self.today.isoformat()]
+
+    def get(self, tk):
+        v = self.cache.get(tk.replace("-", "."))
+        return v[0] if v else None
+
+    def save(self):
+        MCAP_CACHE.write_text(json.dumps(self.cache, separators=(",", ":")), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- indicators
@@ -412,15 +483,27 @@ def prune_chart_files(keep):
 def main():
     uni = load_universe()
     res = {"d": [], "w": [], "rd": [], "rw": [], "ld": [], "lw": []}
-    keep_frames, scanned, liquid = {}, 0, 0
+    caps = MarketCaps()
+    keep_frames, scanned, liquid, small, nocap = {}, 0, 0, 0, 0
     for frames in download_chunks(sorted(uni)):
+        ok = {}
         for tk, df in frames.items():
             scanned += 1
-            key = tk.replace("-", ".") if tk.replace("-", ".") in uni else tk
-            meta = uni.get(key, {})
             c, v = df["Close"], df["Volume"].fillna(0)
             if len(c) < 60 or c.iloc[-1] < MIN_PRICE or (c * v).tail(20).mean() < MIN_DOLLAR_VOL:
                 continue
+            ok[tk] = df
+        caps.fill(list(ok))
+        for tk, df in ok.items():
+            cap = caps.get(tk)
+            if cap is None:
+                nocap += 1
+                continue
+            if cap < MIN_MCAP:
+                small += 1
+                continue
+            key = tk.replace("-", ".") if tk.replace("-", ".") in uni else tk
+            meta = uni.get(key, {})
             liquid += 1
             wk, days = to_weekly(df)
             jobs = (("d", evaluate, df, RULES["d"], 1.0), ("w", evaluate, wk, RULES["w"], 5 / days),
@@ -434,7 +517,7 @@ def main():
                     log(f"  {tk} {key_}: {e}")
                     r = None
                 if r:
-                    r.update({"tk": tk, "nm": meta.get("nm", tk), "sec": meta.get("sec", ""), "ix": meta.get("ix", [])})
+                    r.update({"tk": tk, "mc": round(cap / 1e9, 2), "nm": meta.get("nm", tk), "sec": meta.get("sec", ""), "ix": meta.get("ix", [])})
                     res[key_].append(r)
                     hit = True
             if hit:
@@ -448,10 +531,11 @@ def main():
                 write_chart_file(r["tk"], keep_frames[r["tk"]])
                 charted.add(r["tk"])
     prune_chart_files(charted)
+    caps.save()
     out = {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "universe": len(uni),
-           "scanned": scanned, "liquid": liquid, "rules": RULES, "rev": REV, "low": LOW, "charted": sorted(charted), **res}
+           "scanned": scanned, "liquid": liquid, "min_mcap": MIN_MCAP, "small": small, "nocap": nocap, "rules": RULES, "rev": REV, "low": LOW, "charted": sorted(charted), **res}
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
-    log(f"universe {len(uni)}, scanned {scanned}, liquid {liquid}; breakouts d{len(res['d'])} w{len(res['w'])}; "
+    log(f"universe {len(uni)}, scanned {scanned}, kept {liquid} (cap < $2B: {small}, no cap: {nocap}); breakouts d{len(res['d'])} w{len(res['w'])}; "
         f"reversals d{len(res['rd'])} w{len(res['rw'])}; 6m lows d{len(res['ld'])} w{len(res['lw'])}")
 
 
