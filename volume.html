@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>נפח מסחר בשעה האחרונה · לוח קטליזטורים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5d524e,#b8a9a2);--line:light-dark(#e9c3b8,#3d302b);--card:light-dark(#fff4f0,#251c18);--teal:light-dark(#0d7680,#3fb3bd);--claret:light-dark(#990f3d,#e0567f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,system-ui,sans-serif}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.wrap{max-width:1320px;margin:0 auto}
+a{color:inherit}
+.back{font-size:14px;color:var(--mute)}
+h1{font-weight:800;font-size:clamp(28px,4vw,44px);line-height:1.05;margin:8px 0 6px;letter-spacing:-.02em;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 16px;max-width:85ch}
+.win{font-weight:700;color:var(--ink)}
+.figs{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:16px;width:fit-content}
+.figs div{background:var(--bg);padding:10px 16px}
+.figs b{display:block;font-size:26px;font-weight:800;line-height:1.1;direction:ltr;text-align:right}
+.figs span{font-size:13px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-block:1px solid var(--line);padding:10px 0;margin-bottom:14px}
+.btn,select,input{font:500 15px Heebo,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:3px;background:transparent;color:var(--ink);cursor:pointer}
+input,select{background:var(--card)}
+input{width:min(220px,100%);cursor:text}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.run{background:var(--claret);border-color:var(--claret);color:#fff;font-weight:700}
+.grow{flex:1}
+.status{display:none;margin:0 0 14px;padding:10px 14px;border:1px solid var(--teal);border-radius:4px;background:var(--card);font-size:14px}
+.status.on{display:block}
+.tw{overflow-x:auto;border:1px solid var(--line);background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:960px}
+th{position:sticky;top:0;background:var(--card);text-align:right;font-weight:700;color:var(--mute);font-size:13px;padding:10px 8px;border-bottom:2px solid var(--ink);cursor:pointer;white-space:nowrap;user-select:none}
+th.n{cursor:default}
+th[aria-sort=descending]::after{content:" ▼"}th[aria-sort=ascending]::after{content:" ▲"}
+td{padding:8px;border-top:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:color-mix(in srgb,var(--line) 35%,transparent)}
+.tk{font-weight:800;font-size:16px;direction:ltr;display:inline-block;text-decoration:none}
+.tk:hover{text-decoration:underline}
+.num{direction:ltr;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rk{color:var(--mute);font-size:12px}
+.up{color:var(--teal);font-weight:700}.dn{color:var(--claret);font-weight:700}
+.hot{font-weight:800;color:var(--claret)}
+.vb{display:flex;align-items:center;gap:8px;direction:ltr;justify-content:flex-start}
+.vb i{display:block;height:8px;border-radius:4px;background:var(--teal);min-width:2px}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 5px;color:var(--mute);white-space:nowrap;margin-inline-start:4px}
+.empty{padding:36px;text-align:center;color:var(--mute)}
+.more{display:flex;justify-content:center;padding:14px}
+.note{font-size:13px;color:var(--mute);margin-top:14px;max-width:90ch}
+details.how{margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px 14px}
+details.how summary{cursor:pointer;font-weight:700}
+details.how ul{margin:8px 0 0;padding-inline-start:20px;font-size:14px}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <a class="back" href="scan.html">→ חזרה לסורק</a>
+  <h1 id="h1">נפח מסחר בשעה האחרונה</h1>
+  <p class="lead" id="lead">כל המניות שנסחרות בבורסות בארה״ב (Nasdaq, NYSE, NYSE American), ממוינות לפי נפח המסחר שלהן בשעה האחרונה עד רגע הסריקה.</p>
+  <div class="figs" id="figs"></div>
+  <details class="how">
+    <summary>מה רואים כאן</summary>
+    <ul>
+      <li><b>נפח בשעה האחרונה:</b> מספר המניות שנסחרו ב-60 הדקות שקדמו לסריקה, מנרות של 5 דקות. כשהשוק סגור מוצגת השעה האחרונה של יום המסחר האחרון (15:00–16:00 שעון ניו יורק).</li>
+      <li><b>מחזור בדולרים:</b> סכום הכסף שעבר ידיים באותה שעה (נפח כפול מחיר, לכל נר של 5 דקות).</li>
+      <li><b>נפח יחסי (RVOL):</b> הנפח של השעה הזו חלקי הממוצע של אותה שעה ביום בימי המסחר הקודמים. 2 ומעלה = מסחר ער בהרבה מהרגיל, ולכן מודגש.</li>
+      <li><b>הרצה:</b> הכפתור "הרץ סריקת נפח עכשיו" פותח את GitHub; שם לוחצים Run workflow. הסריקה לוקחת כ-5–8 דקות, והדף הזה בודק כל דקה ומתעדכן לבד כשהתוצאה מוכנה.</li>
+      <li>לחיצה על סימול פותחת את הגרף שלו ב-TradingView.</li>
+    </ul>
+  </details>
+  <div class="status" id="status" role="status"></div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="סימול או שם חברה" aria-label="חיפוש">
+    <select id="dv" aria-label="מחזור מינימלי">
+      <option value="0">כל המחזורים</option>
+      <option value="1e6">מחזור מעל $1M</option>
+      <option value="1e7">מחזור מעל $10M</option>
+      <option value="1e8">מחזור מעל $100M</option>
+    </select>
+    <select id="mc" aria-label="שווי שוק">
+      <option value="0">כל שווי שוק</option>
+      <option value="2">שווי שוק מעל $2B</option>
+      <option value="10">שווי שוק מעל $10B</option>
+      <option value="200">שווי שוק מעל $200B</option>
+    </select>
+    <select id="ix" aria-label="מדד">
+      <option value="">כל המניות</option>
+      <option value="S&amp;P 500">S&amp;P 500</option>
+      <option value="Nasdaq-100">Nasdaq-100</option>
+    </select>
+    <select id="rv" aria-label="נפח יחסי">
+      <option value="0">כל נפח יחסי</option>
+      <option value="1.5">נפח יחסי מעל 1.5</option>
+      <option value="2">נפח יחסי מעל 2</option>
+      <option value="5">נפח יחסי מעל 5</option>
+    </select>
+    <span class="grow"></span>
+    <a class="btn run" id="run" href="https://github.com/sagivitzhak/Stock-Scanner/actions/workflows/volume.yml" target="_blank" rel="noopener" title="פותח את GitHub. שם לוחצים Run workflow, והתוצאות מתעדכנות כאן אחרי כ-5–8 דקות">🔄 הרץ סריקת נפח עכשיו</a>
+  </div>
+  <div class="tw"><table>
+    <thead><tr>
+      <th class="n">#</th>
+      <th data-k="tk">סימול</th>
+      <th data-k="nm">חברה</th>
+      <th data-k="px">מחיר</th>
+      <th data-k="chg">שינוי היום</th>
+      <th data-k="v1h">נפח בשעה האחרונה</th>
+      <th data-k="dv1h">מחזור בדולרים</th>
+      <th data-k="rvol">נפח יחסי</th>
+      <th data-k="mc">שווי שוק</th>
+    </tr></thead>
+    <tbody id="tb"><tr><td colspan="9" class="empty">טוען נתונים…</td></tr></tbody>
+  </table></div>
+  <div class="more" id="more"></div>
+  <p class="note">נתוני נרות של 5 דקות מ-Yahoo Finance, ללא מסחר לפני ואחרי שעות המסחר. הנר האחרון יכול להיות חלקי, ונתוני Yahoo עשויים להתעכב בכ-15 דקות. זו תמונת מצב של נפח, לא המלצה לקנות או למכור.</p>
+</div></section>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=(x,d=2)=>Number(x).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
+const compact=x=>x==null?"–":x>=1e9?num(x/1e9,2)+"B":x>=1e6?num(x/1e6,2)+"M":x>=1e3?num(x/1e3,1)+"K":String(Math.round(x));
+const usd=x=>x==null?"–":"$"+compact(x);
+const PAGE=500;
+const st={k:"v1h",dir:-1,q:"",dv:0,mc:0,ix:"",rv:0,shown:PAGE};
+try{Object.assign(st,JSON.parse(localStorage.getItem("vol-state")||"{}"),{shown:PAGE,q:""})}catch(e){}
+let D=null,ROWS=[],AT=null,waiting=false;
+
+function save(){try{localStorage.setItem("vol-state",JSON.stringify({k:st.k,dir:st.dir,dv:st.dv,mc:st.mc,ix:st.ix,rv:st.rv}))}catch(e){}}
+["dv","mc","ix","rv"].forEach(id=>{const el=$("#"+id);el.value=String(st[id]);el.addEventListener("change",()=>{st[id]=id==="ix"?el.value:+el.value;st.shown=PAGE;save();render()})});
+$("#q").addEventListener("input",e=>{st.q=e.target.value.trim().toLowerCase();st.shown=PAGE;render()});
+document.querySelectorAll("th[data-k]").forEach(th=>th.addEventListener("click",()=>{const k=th.dataset.k;if(st.k===k)st.dir*=-1;else{st.k=k;st.dir=(k==="tk"||k==="nm")?1:-1}save();render()}));
+$("#run").addEventListener("click",()=>{waiting=true;status("הסריקה הופעלה? אחרי שלוחצים Run workflow ב-GitHub היא לוקחת כ-5–8 דקות. הדף בודק כל דקה ויתעדכן לבד כשהתוצאה תגיע.")});
+
+function status(t){const s=$("#status");s.textContent=t||"";s.classList.toggle("on",!!t)}
+const fmtTime=(iso,tz)=>new Date(iso).toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit",timeZone:tz});
+const fmtDate=(iso,tz)=>new Date(iso).toLocaleDateString("he-IL",{day:"numeric",month:"numeric",year:"numeric",timeZone:tz});
+
+async function load(first){
+  try{
+    const r=await fetch("volume.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();
+    if(AT&&j.at!==AT){status("✅ הגיעה סריקה חדשה ("+fmtTime(j.at,"Asia/Jerusalem")+"). הנתונים עודכנו.");waiting=false}
+    if(j.at===AT&&!first)return;
+    AT=j.at;D=j;
+    const c=j.cols;ROWS=j.rows.map(a=>Object.fromEntries(c.map((k,i)=>[k,a[i]])));
+    head();render();
+  }catch(e){
+    if(first){$("#tb").innerHTML='<tr><td colspan="9" class="empty">עוד לא הורצה סריקת נפח. לחץ על "הרץ סריקת נפח עכשיו", ואז Run workflow ב-GitHub. התוצאות יופיעו כאן אחרי כ-5–8 דקות.</td></tr>';$("#figs").innerHTML=""}
+  }
+}
+function head(){
+  const s=D.start,e=D.end,tot=ROWS.reduce((a,r)=>a+(r.dv1h||0),0);
+  const rng=(tz)=>'<bdi dir="ltr">'+fmtTime(s,tz)+"–"+fmtTime(e,tz)+'</bdi>';
+  const win=rng("America/New_York")+" שעון ניו יורק ("+rng("Asia/Jerusalem")+" שעון ישראל), "+esc(fmtDate(e,"America/New_York"));
+  $("#lead").innerHTML='כל המניות שנסחרות בבורסות בארה״ב, ממוינות לפי נפח המסחר שלהן בשעה האחרונה. חלון הסריקה: <span class="win">'+win+'</span>.'+(D.open?'':' <b>השוק היה סגור בזמן הסריקה</b>, לכן מוצגת השעה האחרונה של יום המסחר האחרון.');
+  $("#figs").innerHTML='<div><b>'+num(D.count,0)+'</b><span>מניות נסרקו</span></div><div><b>'+num(D.traded,0)+'</b><span>נסחרו בשעה הזו</span></div><div><b>'+usd(tot)+'</b><span>מחזור כולל בשעה</span></div><div><b>'+ROWS.filter(r=>r.rvol>=2).length+'</b><span>בנפח חריג (פי 2 ומעלה)</span></div><div><b>'+fmtTime(D.at,"Asia/Jerusalem")+'</b><span>סריקה אחרונה, '+fmtDate(D.at,"Asia/Jerusalem")+'</span></div>';
+}
+function render(){
+  if(!D)return;
+  document.querySelectorAll("th[data-k]").forEach(th=>th.setAttribute("aria-sort",th.dataset.k===st.k?(st.dir<0?"descending":"ascending"):"none"));
+  let L=ROWS.filter(r=>(!st.q||r.tk.toLowerCase().includes(st.q)||String(r.nm).toLowerCase().includes(st.q))&&(r.dv1h||0)>=st.dv&&(!st.mc||(r.mc||0)>=st.mc)&&(!st.ix||(r.ix||[]).includes(st.ix))&&(!st.rv||(r.rvol||0)>=st.rv));
+  const k=st.k,d=st.dir;
+  L.sort((a,b)=>{const x=a[k],y=b[k];if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return(typeof x==="string"?x.localeCompare(y):x-y)*d});
+  const max=Math.max(1,...L.slice(0,50).map(r=>r.v1h||0));
+  const rows=L.slice(0,st.shown).map((r,i)=>{
+    const w=Math.max(2,Math.round(70*Math.min(1,(r.v1h||0)/max)));
+    return '<tr><td class="rk num">'+(i+1)+'</td>'+
+      '<td><a class="tk" href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.tk.replace("-","."))+'" target="_blank" rel="noopener">'+esc(r.tk)+'</a></td>'+
+      '<td>'+esc(r.nm)+(r.ix||[]).map(x=>'<span class="tag">'+esc(x)+'</span>').join("")+'</td>'+
+      '<td class="num">$'+num(r.px)+'</td>'+
+      '<td class="num '+(r.chg==null?"":r.chg>=0?"up":"dn")+'">'+(r.chg==null?"–":(r.chg>0?"+":"")+num(r.chg)+"%")+'</td>'+
+      '<td><div class="vb"><b class="num" title="'+num(r.v1h||0,0)+' מניות">'+compact(r.v1h)+'</b><i style="width:'+w+'px"></i></div></td>'+
+      '<td class="num">'+usd(r.dv1h)+'</td>'+
+      '<td class="num'+(r.rvol>=2?" hot":"")+'">'+(r.rvol==null?"–":"×"+num(r.rvol,1))+'</td>'+
+      '<td class="num">'+(r.mc==null?"–":r.mc>=1000?"$"+num(r.mc/1000,2)+"T":"$"+num(r.mc,1)+"B")+'</td></tr>';
+  }).join("");
+  $("#tb").innerHTML=rows||'<tr><td colspan="9" class="empty">אין מניות שעונות על הסינון.</td></tr>';
+  $("#more").innerHTML=L.length>st.shown?'<button class="btn" id="mb">הצג עוד '+Math.min(PAGE,L.length-st.shown)+' (מוצגות '+st.shown+' מתוך '+L.length+')</button>':(L.length?'<span class="rk">'+L.length+' מניות</span>':"");
+  const mb=$("#mb");if(mb)mb.addEventListener("click",()=>{st.shown+=PAGE;render()});
+}
+load(true);
+setInterval(()=>load(false),60000);
+}
+</script>
+</body>
+</html>
