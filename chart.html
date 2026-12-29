@@ -19,6 +19,9 @@ h1 .tk{direction:ltr;display:inline-block}
 .sub{color:var(--mute);margin:0 0 14px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-block:1px solid var(--line);padding:10px 0;margin-bottom:12px}
 select,.seg button{font:500 15px Heebo,sans-serif;min-height:42px;padding:0 12px;border:1px solid var(--ink);border-radius:3px;background:var(--card);color:var(--ink);cursor:pointer}
+.find,.req{font:700 15px Heebo,sans-serif;min-height:42px;padding:0 14px;border:1px solid var(--claret);border-radius:3px;background:var(--claret);color:light-dark(#fff,#1c1512);cursor:pointer}
+.req{background:transparent;color:var(--claret)}
+.reqmsg{font-size:13px;color:var(--mute)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{background:transparent}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -59,10 +62,13 @@ td.v{direction:ltr;text-align:left;white-space:nowrap;padding-inline:6px}
   <h1><span class="tk" id="tkTitle">–</span> <span id="nmTitle"></span></h1>
   <p class="sub" id="sub">ניתוח טכני: נרות יפניים ועשרה אינדיקטורים מרכזיים.</p>
   <div class="bar">
-    <select id="tk" aria-label="בחירת מניה"></select>
+    <button class="find" type="button" data-symsearch>🔍 חיפוש סימבול</button>
+    <select id="tk" aria-label="בחירת מניה מהרשימה"></select>
     <div class="seg" role="group" aria-label="טווח נרות">
       <button data-iv="d">יומי</button><button data-iv="w">שבועי</button><button data-iv="m">חודשי</button><button data-iv="y">שנתי</button>
     </div>
+    <button class="req" id="req" type="button">🔄 רענון נתונים עכשיו</button>
+    <span class="reqmsg" id="reqMsg" role="status"></span>
   </div>
   <div class="layout">
     <div class="charts" id="charts"><div class="msg">טוען נתונים…</div></div>
@@ -80,10 +86,12 @@ td.v{direction:ltr;text-align:left;white-space:nowrap;padding-inline:6px}
       </div>
     </aside>
   </div>
+  <section class="fund" id="tech" hidden></section>
   <section class="fund" id="fund" hidden></section>
   <p class="note" id="foot"></p>
 </div></section>
 
+<script src="search.js"></script>
 <script src="data.js"></script>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>window.LightweightCharts||document.write('<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"><\/script>')</script>
@@ -131,7 +139,7 @@ const IND=[
 ];
 const st={tk:null,iv:"d",on:Object.fromEntries(IND.map(i=>[i.id,!!i.def]))};
 try{Object.assign(st,JSON.parse(localStorage.getItem("ta-state")||"{}"))}catch(e){}
-const qtk=new URLSearchParams(location.search).get("tk");if(qtk)st.tk=qtk.toUpperCase();
+const qtk=(new URLSearchParams(location.search).get("tk")||"").toUpperCase().replace(/[^A-Z.\-]/g,"").slice(0,9);if(qtk)st.tk=qtk;
 const save=()=>{try{localStorage.setItem("ta-state",JSON.stringify({iv:st.iv,on:st.on,tk:st.tk}))}catch(e){}};
 
 /* ticker list */
@@ -153,23 +161,28 @@ $("#tk").addEventListener("change",e=>{st.tk=e.target.value;save();history.repla
 
 let RAW=null,charts=[];
 async function load(){
-  $("#tkTitle").textContent=st.tk;$("#nmTitle").textContent=names[st.tk]||"";
+  clearInterval(poll);$("#reqMsg").textContent="";charts.forEach(c=>c.remove());charts=[];
+  $("#tkTitle").textContent=st.tk;$("#nmTitle").textContent=names[st.tk]===st.tk?"":names[st.tk]||"";
+  if(names[st.tk]===st.tk&&window.loadUniverse){const me=st.tk;window.loadUniverse().then(u=>{const x=u[me]||u[me.replace("-",".")];if(x&&me===st.tk)$("#nmTitle").textContent=x.nm})}
   document.title=st.tk+" · ניתוח טכני";
   $("#charts").innerHTML='<div class="msg">טוען נתונים…</div>';
   try{
-    const r=await fetch("ohlc/"+st.tk+".json",{cache:"no-cache"});
-    if(!r.ok)throw new Error(r.status);
-    RAW=await r.json();
-  }catch(e){$("#fund").hidden=true;RAW=null;$("#charts").innerHTML='<div class="msg">אין עדיין נתוני מחיר ל-'+st.tk+'. הם נוצרים בריצה היומית של העדכון.</div>';clearSig();return}
-  draw();
-  fundamentals();
+    const me=st.tk;let j=null;
+    for(const f of new Set([me,dash(me)])){const r=await fetch("ohlc/"+encodeURIComponent(f)+".json",{cache:"no-cache"});if(r.ok){j=await r.json();break}}
+    if(!j)j=await fromApi(me).catch(()=>null); /* just fetched, site not redeployed yet */
+    if(me!==st.tk)return;
+    if(!j)throw new Error("missing");
+    RAW=j;
+  }catch(e){RAW=null;missing();return}
+  show();
 }
 let FUND=null;
 async function fundamentals(){
-  const box=$("#fund");
+  const box=$("#fund"),me=st.tk;
   if(!FUND){try{const r=await fetch("fundamentals.json",{cache:"no-cache"});FUND=r.ok?await r.json():{}}catch(e){FUND={}}}
-  const F=FUND[st.tk]||FUND[st.tk.replace("-",".")];
-  if(!F){box.hidden=false;box.innerHTML='<h2>נתונים פונדמנטליים</h2><p class="note">אין עדיין נתונים פונדמנטליים ל-'+esc(st.tk)+'. הם נאספים בריצה היומית של העדכון ובסריקה הלילית.</p>';return}
+  if(me!==st.tk||!RAW)return;
+  let F=FUND[st.tk]||FUND[st.tk.replace("-",".")];if(RAW.f&&(!F||RAW.f.at>=F.at))F=RAW.f;
+  if(!F){box.hidden=false;box.innerHTML='<h2>נתונים פונדמנטליים</h2><p class="note">אין עדיין נתונים פונדמנטליים ל-'+esc(st.tk)+'. אפשר להביא אותם עם "רענון נתונים עכשיו" למעלה.</p>';return}
   const num=(x,d=2)=>Number(x).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
   const big=x=>x==null?null:(x<0?"-":"")+"$"+(Math.abs(x)>=1e12?num(Math.abs(x)/1e12)+"T":Math.abs(x)>=1e9?num(Math.abs(x)/1e9)+"B":Math.abs(x)>=1e6?num(Math.abs(x)/1e6,1)+"M":num(Math.abs(x),0));
   const pct=(x,sign)=>x==null?null:'<span class="'+(sign?(x>=0?"up":"dn"):"")+'">'+(sign&&x>0?"+":"")+num(x*100,1)+"%</span>";
@@ -182,8 +195,8 @@ async function fundamentals(){
   const G=[
     ["החברה",[["סקטור",esc(F.sec||"")||null],["ענף",esc(F.ind||"")||null],["מדינה",esc(F.cty||"")||null],["עובדים",F.emp?num(F.emp,0):null],[F.next&&F.next<new Date().toISOString().slice(0,10)?"דוח אחרון":"דוח הבא",F.next||null],["אתר",F.web?'<a href="'+esc(F.web)+'" target="_blank" rel="noopener">'+esc(F.web.replace(/^https?:\/\/(www\.)?/,""))+'</a>':null]]],
     ["שווי ותמחור",[["שווי שוק",big(F.mc)],["שווי פירמה (EV)",big(F.ev)],["מכפיל רווח (P/E)",x_(F.pe)],["מכפיל רווח עתידי",x_(F.fpe)],["PEG",x_(F.peg,2)],["מכפיל הון (P/B)",x_(F.pb)],["מכפיל מכירות (P/S)",x_(F.ps)],["EV/EBITDA",x_(F.evebitda)]]],
-    ["צמיחה ורווחיות",[["הכנסות (12 חודשים)",big(F.rev)],["צמיחת הכנסות (שנתית)",pct(F.revg,1)],["צמיחת רווח (שנתית)",pct(F.epsg,1)],["רווח למניה / צפוי",F.eps!=null||F.feps!=null?(F.eps!=null?usd(F.eps):"–")+" / "+(F.feps!=null?usd(F.feps):"–"):null],["שולי רווח גולמי",pct(F.gm)],["שולי רווח תפעולי",pct(F.om,1)],["שולי רווח נקי",pct(F.nm_,1)],["תשואה על ההון (ROE)",pct(F.roe,1)]]],
-    ["מאזן ותזרים",[["מזומן",big(F.cash)],["חוב",big(F.debt)],["חוב להון",F.de!=null?num(F.de/100,2)+"x":null],["יחס שוטף",x_(F.cr,2)],["תזרים חופשי (FCF)",big(F.fcf)],["תשואת דיבידנד",dy!=null?num(dy*100,2)+"%":null],["יחס חלוקה",pct(F.payout)]]],
+    ["צמיחה ורווחיות",[["הכנסות (12 חודשים)",big(F.rev)],["צמיחת הכנסות (שנתית)",pct(F.revg,1)],["צמיחת רווח (שנתית)",pct(F.epsg,1)],["רווח למניה / צפוי",F.eps!=null||F.feps!=null?(F.eps!=null?usd(F.eps):"–")+" / "+(F.feps!=null?usd(F.feps):"–"):null],["שולי רווח גולמי",pct(F.gm)],["שולי רווח תפעולי",pct(F.om,1)],["שולי רווח נקי",pct(F.nm_,1)],["תשואה על ההון (ROE)",pct(F.roe,1)],["תשואה על הנכסים (ROA)",pct(F.roa,1)]]],
+    ["מאזן ותזרים",[["מזומן",big(F.cash)],["חוב",big(F.debt)],["חוב להון",F.de!=null?num(F.de/100,2)+"x":null],["יחס שוטף",x_(F.cr,2)],["תזרים חופשי (FCF)",big(F.fcf)],["תשואת תזרים חופשי",F.fcf!=null&&F.mc?pct(F.fcf/F.mc,1):null],["תשואת דיבידנד",dy!=null?num(dy*100,2)+"%":null],["יחס חלוקה",pct(F.payout)]]],
     ["אנליסטים ומסחר",[["מחיר יעד ממוצע",F.tgt?usd(F.tgt)+(up!=null?" ("+pct(up,1)+")":""):null],["טווח יעדים",F.tgtl&&F.tgth?usd(F.tgtl)+" – "+usd(F.tgth):null],["המלצה",F.rec?(REC[F.rec]||esc(F.rec))+(F.nan?" ("+F.nan+" אנליסטים)":""):null],["טווח 52 שבועות",F.lo52&&F.hi52?usd(F.lo52)+" – "+usd(F.hi52):null],["בטא",x_(F.beta,2)],["מוסדיים",pct(F.inst)],["בעלי עניין",pct(F.ins)],["שורט מהמניות הצפות",pct(F.short)]]]
   ];
   box.hidden=false;
@@ -191,7 +204,74 @@ async function fundamentals(){
     '<div class="fgrid">'+G.map(([t,rows])=>{const r=rows.filter(x=>x[1]!=null);return r.length?'<div><h3>'+t+'</h3><table>'+r.map(x=>'<tr><td>'+x[0]+'</td><td class="v">'+x[1]+'</td></tr>').join("")+'</table></div>':""}).join("")+'</div>'+
     '<p class="note">נתונים מ-Yahoo Finance, נכון ל-'+esc(F.at)+'. צמיחה שנתית: הרבעון האחרון מול אותו רבעון אשתקד. אינו ייעוץ השקעות.</p>';
 }
-function clearSig(){$("#sig").innerHTML="";$("#score").textContent="–"}
+
+/* ---------- full technical data, always from daily bars ---------- */
+let SCAN=null;
+async function technical(){
+  const box=$("#tech"),me=st.tk;
+  if(!RAW||RAW.d.length<2){box.hidden=true;return}
+  const B=RAW.d,n=B.length-1,c=B.map(b=>b[4]),h=B.map(b=>b[2]),l=B.map(b=>b[3]),v=B.map(b=>b[5]),px=c[n];
+  const num=(x,d=2)=>Number(x).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
+  const usd=x=>x==null?null:"$"+num(x);
+  const pc=x=>'<span class="'+(x>=0?"up":"dn")+'">'+(x>0?"+":"")+num(x*100,1)+"%</span>";
+  const vol=x=>x>=1e9?num(x/1e9)+"B":x>=1e6?num(x/1e6,1)+"M":num(x/1e3,0)+"K";
+  const back=k=>n>=k?pc(px/c[n-k]-1):null;
+  const y=B[n][0].slice(0,4),pi=B.map(b=>b[0].slice(0,4)<y).lastIndexOf(true);
+  const lvl=(x)=>x==null?null:usd(x)+" ("+pc(px/x-1)+")";
+  const sma=k=>lvl(TA.sma(c,k)[n]);
+  const W=Math.min(252,n+1),hi=Math.max(...h.slice(-W)),lo=Math.min(...l.slice(-W));
+  const r20=n>=20?Math.max(...h.slice(n-20,n)):null,s20=n>=20?Math.min(...l.slice(n-20,n)):null;
+  const P=(h[n]+l[n]+px)/3,R=h[n]-l[n];
+  const av=n>=20?v.slice(n-20,n).reduce((a,b)=>a+b,0)/20:null;
+  const dv=n>=20?c.slice(-20).reduce((a,x,i)=>a+x*v[n-19+i],0)/20:null;
+  let hv=null;if(n>=20){const r=c.slice(-21).map((x,i,a)=>i?Math.log(x/a[i-1]):0).slice(1),m=r.reduce((a,b)=>a+b,0)/20;hv=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/19*252)}
+  const at=TA.atr(h,l,c)[n],ad=TA.adx(h,l,c),so=TA.stoch(h,l,c),mc=TA.macd(c),bb=TA.bb(c),rsi=TA.rsi(c)[n];
+  const s50=TA.sma(c,50),s200=TA.sma(c,200);let cross=null;
+  for(let i=n;i>199;i--){const a=s50[i]>s200[i],b=s50[i-1]>s200[i-1];if(a!==b){cross=(a?"צלב זהב":"צלב מוות")+" · "+B[i][0];break}}
+  const tf=(nm,b)=>{if(b.length<30)return[nm,null];const q=readings(b.map(x=>x[4]),b.map(x=>x[2]),b.map(x=>x[3]),b.map(x=>x[5])),u=q.filter(x=>x.s==="bull").length,d=q.filter(x=>x.s==="bear").length;return[nm,'<span class="'+(u-d>=2?"up":u-d<=-2?"dn":"")+'" dir="rtl">'+verdict(u-d)+" ("+u+" / "+d+")</span>"]};
+  const G=[
+    ["ביצועים",[["יום מסחר אחרון",back(1)],["שבוע",back(5)],["חודש",back(21)],["3 חודשים",back(63)],["6 חודשים",back(126)],["מתחילת השנה",pi>=0?pc(px/c[pi]-1):null],["שנה",back(252)]]],
+    ["מחיר מול ממוצעים",[["SMA 10",sma(10)],["SMA 20",sma(20)],["SMA 50",sma(50)],["SMA 100",sma(100)],["SMA 150",sma(150)],["SMA 200",sma(200)],["חצייה אחרונה 50/200",cross]]],
+    ["רמות מחיר",[[W>=252?"שיא 52 שבועות":"שיא התקופה",lvl(hi)],[W>=252?"שפל 52 שבועות":"שפל התקופה",lvl(lo)],["התנגדות: שיא 20 יום",usd(r20)],["תמיכה: שפל 20 יום",usd(s20)],["פיבוט",usd(P)],["R1 / R2",usd(2*P-l[n])+" / "+usd(P+R)],["S1 / S2",usd(2*P-h[n])+" / "+usd(P-R)]]],
+    ["מתנדים ומגמה",[["RSI 14",rsi==null?null:num(rsi,1)],["סטוכסטי %K / %D",so.d[n]==null?null:num(so.k[n],1)+" / "+num(so.d[n],1)],["MACD / אות",mc.sig[n]==null?null:num(mc.m[n])+" / "+num(mc.sig[n])],["היסטוגרמת MACD",mc.h[n]==null?null:num(mc.h[n])],["ADX 14",ad.adx[n]==null?null:num(ad.adx[n],1)],["+DI / -DI",ad.pdi[n]==null?null:num(ad.pdi[n],1)+" / "+num(ad.ndi[n],1)],["בולינגר עליון / תחתון",bb.u[n]==null?null:usd(bb.u[n])+" / "+usd(bb.l[n])]]],
+    ["נפח ותנודתיות",[["נפח בנר האחרון",vol(v[n])],["נפח ממוצע 20 יום",av?vol(av):null],["נפח יחסי",av?num(v[n]/av)+"x":null],["מחזור יומי ממוצע",dv?"$"+vol(dv):null],["ATR 14",at?usd(at)+" ("+num(at/px*100,1)+"%)":null],["תנודתיות שנתית (20 יום)",hv!=null?num(hv*100,1)+"%":null]]],
+    ["סיכום לפי טווח (חיוביים / שליליים)",[tf("יומי",B),tf("שבועי",aggregate(B,weekKey)),tf("חודשי",RAW.m)]]
+  ];
+  box.hidden=false;
+  box.innerHTML='<h2>נתונים טכניים · '+usd(px)+'</h2><p class="note" id="scanHits" style="margin:0 0 10px"></p>'+grid(G)+'<p class="note">מחושב מנרות יומיים מתואמים, נר אחרון: '+esc(B[n][0])+'. באחוזים שבסוגריים: מרחק המחיר מהרמה.</p>';
+  if(!SCAN){try{const r=await fetch("scan.json");SCAN=r.ok?await r.json():{}}catch(e){SCAN={}}}
+  if(me!==st.tk||!$("#scanHits"))return;
+  const LN={d:"פריצה יומית",w:"פריצה שבועית",rd:"מהפך יומי",rw:"מהפך שבועי",ld:"שפל חצי שנה יומי",lw:"שפל חצי שנה שבועי",od:"קניית יתר יומית",ow:"קניית יתר שבועית"};
+  const hit=Object.keys(LN).map(k=>[k,(SCAN[k]||[]).find(x=>dash(x.tk)===dash(st.tk))]).filter(x=>x[1]).map(([k,x])=>LN[k]+" (ציון "+x.score+")");
+  $("#scanHits").textContent=SCAN.at?(hit.length?"מופיעה בסורקים: "+hit.join(" · "):"לא מופיעה כרגע באף סורק."):"";
+}
+const grid=G=>'<div class="fgrid">'+G.map(([t,rows])=>{const r=rows.filter(x=>x[1]!=null);return r.length?'<div><h3>'+t+'</h3><table>'+r.map(x=>'<tr><td>'+x[0]+'</td><td class="v">'+x[1]+'</td></tr>').join("")+'</table></div>':""}).join("")+'</div>';
+const dash=t=>t.replace(".","-");
+
+/* ---------- data on demand: an issue "SYMBOL X" runs symbol.yml, then we poll for the file ---------- */
+const REPO="sagivitzhak/Stock-Scanner";
+async function fromApi(tk){const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/ohlc/"+encodeURIComponent(dash(tk))+".json",{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-store"});return r.ok?r.json():null}
+let poll=null;
+function request(){
+  const tk=dash(st.tk),was=RAW&&RAW.ts||"",t0=Date.now(),msg=$("#reqMsg");
+  window.open("https://github.com/"+REPO+"/issues/new?title="+encodeURIComponent("SYMBOL "+tk)+"&body="+encodeURIComponent("בקשת נתונים מהדשבורד. ה-issue נסגר לבד כשהנתונים מוכנים."),"_blank","noopener");
+  msg.textContent="נפתח טופס ב-GitHub. אחרי לחיצה שם על Create הנתונים ייטענו כאן לבד, בדרך כלל תוך דקה-שתיים.";
+  clearInterval(poll);
+  poll=setInterval(async()=>{
+    if(Date.now()-t0>6e5){clearInterval(poll);msg.textContent="עדיין אין נתונים. התשובה מופיעה ב-issue ב-GitHub; ייתכן שהסימבול לא קיים ב-Yahoo Finance.";return}
+    let j=null;try{j=await fromApi(tk)}catch(e){}
+    if(j&&j.ts&&j.ts!==was&&dash(st.tk)===tk){clearInterval(poll);RAW=j;msg.textContent="הנתונים עודכנו.";show()}
+  },20000);
+}
+$("#req").addEventListener("click",request);
+function show(){$("#req").textContent="🔄 רענון נתונים עכשיו";draw();technical();fundamentals()}
+async function missing(){
+  $("#req").textContent="⬇️ הבאת נתונים ל-"+st.tk;
+  $("#charts").innerHTML='<div class="msg">אין עדיין נתונים ל-'+esc(st.tk)+'.<br>לחיצה על "הבאת נתונים" למעלה מביאה גרף, נתונים טכניים ופונדמנטליים.</div>';
+  $("#fund").hidden=$("#tech").hidden=true;$("#foot").textContent="";clearSig();
+}
+
+function clearSig(){$("#needle").style.left="50%";$("#score").className="score";$("#sig").innerHTML="";$("#score").textContent="–"}
 
 function bars(){
   if(st.iv==="d")return RAW.d;
@@ -245,7 +325,8 @@ function draw(){
   $("#foot").textContent="מחירים מתואמים לדיבידנדים ולפיצולים, מ-Yahoo Finance, עד "+RAW.at+". נר יומי: כ-3 שנים אחרונות; חודשי ושנתי: כל ההיסטוריה. גרפים: TradingView Lightweight Charts.";
 }
 
-function signals(c,h,l,v){
+const verdict=net=>net>=4?"חיובי מובהק":net>=2?"חיובי":net<=-4?"שלילי מובהק":net<=-2?"שלילי":"ניטרלי";
+function readings(c,h,l,v){
   const n=c.length-1,px=c[n],f=(x,d=2)=>x==null||isNaN(x)?"–":Number(x).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
   const rows=[];const add=(nm,val,s,txt)=>rows.push({nm,val,s,txt});
   const s50=TA.sma(c,50)[n],s200=TA.sma(c,200)[n];
@@ -261,8 +342,12 @@ function signals(c,h,l,v){
   const at=TA.atr(h,l,c)[n];add("ATR 14",f(at)+(at?" ("+f(at/px*100,1)+"%)":""),"neu","תנודתיות, ללא כיוון");
   const ad=TA.adx(h,l,c);const A=ad.adx[n];add("ADX 14",f(A,1),A==null||A<20?"neu":ad.pdi[n]>ad.ndi[n]?"bull":"bear",A==null?"–":A<20?"אין מגמה ברורה":(A>=25?"מגמה חזקה, ":"מגמה מתפתחת, ")+(ad.pdi[n]>ad.ndi[n]?"+DI מוביל":"-DI מוביל"));
   const ob=TA.obv(c,v),obs=TA.sma(ob,20)[n];add("OBV",(ob[n]/1e6).toFixed(1)+"M",obs==null?"neu":ob[n]>obs?"bull":"bear",obs==null?"–":ob[n]>obs?"נפח צובר (מעל ממוצע 20)":"נפח מתפזר (מתחת לממוצע 20)");
+  return rows;
+}
+function signals(c,h,l,v){
+  const rows=readings(c,h,l,v);
   const bull=rows.filter(x=>x.s==="bull").length,bear=rows.filter(x=>x.s==="bear").length,net=bull-bear;
-  const word=net>=4?"חיובי מובהק":net>=2?"חיובי":net<=-4?"שלילי מובהק":net<=-2?"שלילי":"ניטרלי";
+  const word=verdict(net);
   $("#score").textContent=word+" ("+bull+" חיוביים · "+bear+" שליליים)";
   $("#score").className="score "+(net>=2?"bull":net<=-2?"bear":"");
   $("#needle").style.left=(50+net/rows.length*50)+"%";

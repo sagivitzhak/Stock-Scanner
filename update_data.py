@@ -306,6 +306,11 @@ def build():
                 fundamentals.update(sorted(set(charted) | set(scanned)))
             except Exception as e:
                 log(f"fundamentals failed ({e})")
+            try:  # symbols requested from the search box
+                import symbol_fetch
+                symbol_fetch.refresh_all()
+            except Exception as e:
+                log(f"searched symbols failed ({e})")
         except ImportError:
             log("yfinance not installed, keeping previous live data")
 

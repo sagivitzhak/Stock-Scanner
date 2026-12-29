@@ -1,0 +1,56 @@
+name: Symbol data on demand
+
+on:
+  issues:
+    types: [opened]     # the symbol search opens an issue titled "SYMBOL NVDA"
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  fetch:
+    if: startsWith(github.event.issue.title, 'SYMBOL ') && github.event.issue.author_association == 'OWNER'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - id: get
+        run: python symbol_fetch.py
+        env:
+          TITLE: ${{ github.event.issue.title }}
+      - name: Commit
+        if: steps.get.outputs.ok == 'true'
+        env:
+          TK: ${{ steps.get.outputs.tk }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add "ohlc/$TK.json"
+          git diff --cached --quiet && exit 0
+          git commit -m "Symbol data $TK"
+          for i in 1 2 3 4 5; do
+            git pull --rebase && git push && exit 0
+            sleep 3
+          done
+          exit 1
+      - name: Answer and close
+        if: always()
+        env:
+          OK: ${{ job.status == 'success' && steps.get.outputs.ok == 'true' }}
+          TK: ${{ steps.get.outputs.tk }}
+        run: |
+          if [ "$OK" = "true" ]; then
+            gh issue close "$ISSUE" --comment "הנתונים מוכנים: https://sagivitzhak.github.io/Stock-Scanner/chart.html?tk=$TK"
+          else
+            gh issue close "$ISSUE" --reason "not planned" --comment "לא התקבלו נתונים מ-Yahoo Finance. כדאי לבדוק את הסימבול ולנסות שוב."
+          fi

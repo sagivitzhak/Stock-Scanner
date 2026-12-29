@@ -111,9 +111,10 @@ li{margin-bottom:4px}
       <button id="f-f" data-f="f" aria-pressed="false">FDA</button>
       <button id="f-star" data-f="star" aria-pressed="false">★ המעקב שלי</button>
     </div>
-    <input type="search" id="q" placeholder="חיפוש סימבול או חברה" aria-label="חיפוש">
+    <input type="search" id="q" placeholder="סינון האירועים בלוח" aria-label="סינון האירועים בלוח">
     <select id="sort" aria-label="מיון"><option value="date">לפי תאריך</option><option value="risk">לפי רמת סיכון</option><option value="tk">לפי סימבול</option></select>
     <span class="grow"></span>
+    <button class="btn" type="button" data-symsearch style="background:var(--claret);border-color:var(--claret);color:light-dark(#fff,#1c1512);font-weight:700">🔍 חיפוש סימבול</button>
     <a class="btn" href="scan.html" style="display:inline-flex;align-items:center;text-decoration:none">🚀 סורק פריצות</a>
     <a class="btn" href="scan.html?mode=rev" style="display:inline-flex;align-items:center;text-decoration:none">↗️ סורק מהפכים</a>
     <a class="btn" href="scan.html?mode=low" style="display:inline-flex;align-items:center;text-decoration:none">📉 שפל חצי שנה</a>
@@ -169,6 +170,7 @@ $("#copy").addEventListener("click",async()=>{const t=rows().map(e=>e.tk+" | "+e
 cal();render();
 }
 </script>
+<script src="search.js"></script>
 <script src="alerts.js"></script>
 </body>
 </html>
