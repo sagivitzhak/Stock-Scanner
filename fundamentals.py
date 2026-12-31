@@ -29,7 +29,7 @@ FIELDS = {
     "debtToEquity": "de", "currentRatio": "cr", "freeCashflow": "fcf", "dividendYield": "dy",
     "payoutRatio": "payout", "dividendRate": "dr", "currentPrice": "px", "fiftyTwoWeekHigh": "hi52", "fiftyTwoWeekLow": "lo52",
     "targetMeanPrice": "tgt", "targetHighPrice": "tgth", "targetLowPrice": "tgtl",
-    "recommendationKey": "rec", "numberOfAnalystOpinions": "nan", "heldPercentInsiders": "ins",
+    "recommendationKey": "rec", "recommendationMean": "recm", "numberOfAnalystOpinions": "nan", "heldPercentInsiders": "ins",
     "heldPercentInstitutions": "inst", "shortPercentOfFloat": "short",
 }
 

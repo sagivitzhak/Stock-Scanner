@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>המלצה חזקה לקנייה · לוח קטליזטורים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5d524e,#b8a9a2);--line:light-dark(#e9c3b8,#3d302b);--card:light-dark(#fff4f0,#251c18);--teal:light-dark(#0d7680,#3fb3bd);--claret:light-dark(#990f3d,#e0567f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,system-ui,sans-serif}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.wrap{max-width:1320px;margin:0 auto}
+a{color:inherit}
+.back{font-size:14px;color:var(--mute)}
+h1{font-weight:800;font-size:clamp(28px,4vw,44px);line-height:1.05;margin:8px 0 6px;letter-spacing:-.02em;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 16px;max-width:85ch}
+.win{font-weight:700;color:var(--ink)}
+.figs{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:16px;width:fit-content}
+.figs div{background:var(--bg);padding:10px 16px}
+.figs b{display:block;font-size:26px;font-weight:800;line-height:1.1;direction:ltr;text-align:right}
+.figs span{font-size:13px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-block:1px solid var(--line);padding:10px 0;margin-bottom:14px}
+.btn,select,input{font:500 15px Heebo,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:3px;background:transparent;color:var(--ink);cursor:pointer}
+input,select{background:var(--card)}
+input{width:min(220px,100%);cursor:text}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.run{background:var(--claret);border-color:var(--claret);color:light-dark(#fff,#1c1512);font-weight:700}
+.grow{flex:1}
+.status{display:none;margin:0 0 14px;padding:10px 14px;border:1px solid var(--teal);border-radius:4px;background:var(--card);font-size:14px}
+.status.on{display:block}
+.tw{overflow-x:auto;border:1px solid var(--line);background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:1180px}
+th{position:sticky;top:0;background:var(--card);text-align:right;font-weight:700;color:var(--mute);font-size:13px;padding:10px 8px;border-bottom:2px solid var(--ink);cursor:pointer;white-space:nowrap;user-select:none}
+th.n{cursor:default}
+th[aria-sort=descending]::after{content:" ▼"}th[aria-sort=ascending]::after{content:" ▲"}
+td{padding:8px;border-top:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:color-mix(in srgb,var(--line) 35%,transparent)}
+.tk{font-weight:800;font-size:16px;direction:ltr;display:inline-block;text-decoration:none}
+.tk:hover{text-decoration:underline}
+.num{direction:ltr;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rk{color:var(--mute);font-size:12px}
+.up{color:var(--teal);font-weight:700}.dn{color:var(--claret);font-weight:700}
+.hot{font-weight:800;color:var(--claret)}
+.vb{display:flex;align-items:center;gap:8px;direction:ltr;justify-content:flex-start}
+.vb i{display:block;height:8px;border-radius:4px;background:var(--teal);min-width:2px}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 5px;color:var(--mute);white-space:nowrap;margin-inline-start:4px}
+.empty{padding:36px;text-align:center;color:var(--mute)}
+.more{display:flex;justify-content:center;padding:14px}
+.note{font-size:13px;color:var(--mute);margin-top:14px;max-width:90ch}
+details.how{margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px 14px}
+details.how summary{cursor:pointer;font-weight:700}
+details.how ul{margin:8px 0 0;padding-inline-start:20px;font-size:14px}
+tr.dt td{background:var(--bg);font-size:13px}
+tr.dt:hover td{background:var(--bg)}
+.sc{font:800 15px Heebo,sans-serif;min-height:36px;min-width:52px;border:1px solid currentColor;border-radius:3px;background:none;cursor:pointer;direction:ltr}
+.sc.a{color:var(--teal)}.sc.b{color:var(--ink)}.sc.c{color:var(--claret)}
+.btn:focus-visible,.sc:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--claret);outline-offset:2px}
+.sub{display:block;font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <a class="back" href="./">→ חזרה ללוח הקטליזטורים</a>
+  <h1>המלצה חזקה לקנייה</h1>
+  <p class="lead" id="lead">מניות אמריקאיות שדירוג האנליסטים הממוצע שלהן הוא Strong Buy, עם ניתוח פונדמנטלי.</p>
+  <div class="figs" id="figs"></div>
+  <details class="how">
+    <summary>איך המניות נבחרות</summary>
+    <ul>
+      <li><b>דירוג:</b> ממוצע המלצות האנליסטים ב-Yahoo Finance, מ-1 (קנייה חזקה) עד 5 (מכירה). מוצגות רק מניות בדירוג 1.5 ומטה, שהוא Strong Buy, הדרגה הגבוהה ביותר.</li>
+      <li><b>ציון פונדמנטלי:</b> אחוז הבדיקות שהמניה עברה מתוך עשר: צמיחה, רווחיות, תזרים, חוב, נזילות, מכפיל ומחיר יעד. בדיקה שאין לה נתון לא נספרת. לחיצה על הציון מציגה את הפירוט. הציון לא משפיע על הכניסה לרשימה.</li>
+      <li><b>מספר אנליסטים:</b> דירוג של אנליסט אחד או שניים פחות אמין, ולכן ברירת המחדל היא 3 ומעלה.</li>
+    </ul>
+  </details>
+  <div class="status" id="status" role="status"></div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="סימול או שם חברה" aria-label="חיפוש">
+    <select id="na" aria-label="מספר אנליסטים"><option value="0">כל מספר אנליסטים</option><option value="3">3 אנליסטים ומעלה</option><option value="5">5 אנליסטים ומעלה</option><option value="10">10 אנליסטים ומעלה</option></select>
+    <select id="sc" aria-label="ציון פונדמנטלי"><option value="0">כל ציון פונדמנטלי</option><option value="50">ציון 50 ומעלה</option><option value="70">ציון 70 ומעלה</option><option value="80">ציון 80 ומעלה</option></select>
+    <select id="mc" aria-label="שווי שוק"><option value="0">כל שווי שוק</option><option value="2">שווי שוק מעל $2B</option><option value="10">שווי שוק מעל $10B</option><option value="200">שווי שוק מעל $200B</option></select>
+    <select id="se" aria-label="סקטור"><option value="">כל הסקטורים</option></select>
+    <span class="grow"></span>
+    <button class="btn run" id="run" type="button">🔄 הרצת סריקה עכשיו</button>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th class="n">#</th><th data-k="tk">סימול</th><th data-k="nm">חברה</th><th data-k="px">מחיר</th><th data-k="mean">דירוג</th><th data-k="nan">אנליסטים</th><th data-k="up">מחיר יעד</th><th data-k="score">ציון פונדמנטלי</th><th data-k="fpe">מכפיל עתידי</th><th data-k="revg">צמיחת הכנסות</th><th data-k="epsg">צמיחת רווח</th><th data-k="nm_">רווח נקי</th><th data-k="roe">ROE</th><th data-k="mc">שווי שוק</th></tr></thead>
+    <tbody id="tb"><tr><td colspan="14" class="empty">טוען נתונים…</td></tr></tbody>
+  </table></div>
+  <div class="more" id="more"></div>
+  <p class="note">נתונים מ-Yahoo Finance. הדירוג משקף דעת אנליסטים, ודירוג גבוה לא מבטיח תשואה. זה אינו ייעוץ השקעות.</p>
+</div></section>
+<script src="strong.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=(x,d=2)=>Number(x).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=x=>x==null?"–":'<span class="'+(x>=0?"up":"dn")+'">'+(x>0?"+":"")+num(x*100,1)+"%</span>";
+const cap=x=>x==null?"–":x>=1e12?"$"+num(x/1e12)+"T":x>=1e9?"$"+num(x/1e9,1)+"B":"$"+num(x/1e6,0)+"M";
+const PAGE=200,COLS=14,DEF={k:"score",dir:-1,na:3,sc:0,mc:0,se:""};
+const st={...DEF,q:"",shown:PAGE};
+try{Object.assign(st,JSON.parse(localStorage.getItem("strong-state")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("strong-state",JSON.stringify({k:st.k,dir:st.dir,na:st.na,sc:st.sc,mc:st.mc,se:st.se}))}catch(e){}};
+let D=null,open=new Set();
+let wait=+(new URLSearchParams(location.search).get("wait")||0);
+const fmt=(iso,o)=>new Date(iso).toLocaleString("he-IL",{timeZone:"Asia/Jerusalem",...o});
+function status(t){$("#status").textContent=t||"";$("#status").classList.toggle("on",!!t)}
+["na","sc","mc","se"].forEach(id=>$("#"+id).addEventListener("change",e=>{st[id]=id==="se"?e.target.value:+e.target.value;st.shown=PAGE;save();render()}));
+$("#q").addEventListener("input",e=>{st.q=e.target.value.trim().toLowerCase();st.shown=PAGE;render()});
+document.querySelectorAll("th[data-k]").forEach(th=>th.addEventListener("click",()=>{const k=th.dataset.k;if(st.k===k)st.dir*=-1;else{st.k=k;st.dir=["tk","nm","mean","fpe"].includes(k)?1:-1}save();render()}));
+$("#run").addEventListener("click",()=>{requestStrongScan();wait=Date.now();history.replaceState(null,"","?wait="+wait);tick()});
+$("#tb").addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(!b)return;const t=b.dataset.o;open.has(t)?open.delete(t):open.add(t);render();const n=document.querySelector('[data-o="'+t+'"]');if(n)n.focus()});
+
+async function get(api){
+  const r=await fetch(api?"https://api.github.com/repos/sagivitzhak/Stock-Scanner/contents/strong.json":"strong.json?t="+Date.now(),{cache:"no-store",headers:api?{Accept:"application/vnd.github.raw+json"}:{}});
+  if(!r.ok)throw new Error(r.status);return r.json();
+}
+function take(j){
+  if(!j||!j.rows||(D&&j.at<=D.at))return;
+  D=j;
+  const secs=[...new Set(j.rows.map(r=>r.sec).filter(Boolean))].sort();
+  if(!secs.includes(st.se))st.se="";
+  $("#se").innerHTML='<option value="">כל הסקטורים</option>'+secs.map(s=>'<option>'+esc(s)+'</option>').join("");
+  ["na","sc","mc","se"].forEach(id=>$("#"+id).value=String(st[id]));
+  $("#lead").textContent=(j.source==="2b"?"מניות אמריקאיות בשווי 2 מיליארד דולר ומעלה":"כל המניות הנסחרות ב-Nasdaq, NYSE ו-NYSE American")+" שדירוג האנליסטים הממוצע שלהן הוא Strong Buy, עם ניתוח פונדמנטלי."+(j.complete?"":" שים לב: Yahoo לא החזיר את כל המניות בסריקה הזו, ולכן ייתכן שחסרות מניות.");
+  $("#figs").innerHTML='<div><b>'+num(j.scanned,0)+'</b><span>מניות נסרקו</span></div><div><b>'+num(j.rated,0)+'</b><span>עם דירוג אנליסטים</span></div><div><b>'+j.rows.length+'</b><span>בהמלצה חזקה לקנייה</span></div><div><b>'+fmt(j.at,{hour:"2-digit",minute:"2-digit"})+'</b><span>סריקה אחרונה, '+fmt(j.at,{day:"numeric",month:"numeric",year:"numeric"})+'</span></div>';
+  render();
+}
+async function tick(){
+  if(!wait)return;
+  if(D&&Date.parse(D.at)>wait){status("✅ הסריקה הסתיימה והרשימה עודכנה.");wait=0;history.replaceState(null,"","strong.html");return}
+  const m=Math.floor((Date.now()-wait)/6e4);
+  if(m>=60){status("הסריקה לא הסתיימה. התשובה מופיעה ב-issue ב-GitHub, ואפשר להריץ שוב.");wait=0;return}
+  status("⏳ ממתין לסריקה חדשה ("+m+" דקות). אם עוד לא אישרת, לחץ Create בלשונית של GitHub. הרשימה כאן תתעדכן לבד"+(D?", ובינתיים מוצגת הסריקה הקודמת.":"."));
+}
+function render(){
+  if(!D)return;
+  document.querySelectorAll("th[data-k]").forEach(th=>th.setAttribute("aria-sort",th.dataset.k===st.k?(st.dir<0?"descending":"ascending"):"none"));
+  const L=D.rows.filter(r=>(!st.q||r.tk.toLowerCase().includes(st.q)||r.nm.toLowerCase().includes(st.q))&&(r.nan||0)>=st.na&&(!st.sc||(r.score??-1)>=st.sc)&&(r.mc||0)>=st.mc*1e9&&(!st.se||r.sec===st.se));
+  L.sort((a,b)=>{const x=a[st.k],y=b[st.k];if(x==null||y==null)return(x==null)-(y==null);return(typeof x==="string"?x.localeCompare(y):x-y)*st.dir||(b.nan||0)-(a.nan||0)});
+  $("#tb").innerHTML=L.slice(0,st.shown).map((r,i)=>'<tr><td class="rk num">'+(i+1)+'</td>'+
+    '<td><a class="tk" href="chart.html?tk='+encodeURIComponent(r.tk)+'">'+esc(r.tk)+'</a></td>'+
+    '<td>'+esc(r.nm)+(r.sec?'<span class="sub">'+esc(r.sec)+'</span>':"")+'</td>'+
+    '<td class="num">$'+num(r.px)+(r.chg==null?"":'<span class="sub">'+pct(r.chg/100)+'</span>')+'</td>'+
+    '<td class="num"><b>'+num(r.mean,2)+'</b></td><td class="num">'+(r.nan??"–")+'</td>'+
+    '<td class="num">'+(r.tgt?"$"+num(r.tgt)+'<span class="sub">'+pct(r.up/100)+'</span>':"–")+'</td>'+
+    '<td>'+(r.score==null?"אין מספיק נתונים":'<button type="button" class="sc '+(r.score>=70?"a":r.score>=50?"b":"c")+'" data-o="'+esc(r.tk)+'" aria-expanded="'+open.has(r.tk)+'" title="הצגת הפירוט">'+r.score+'</button>')+'</td>'+
+    '<td class="num">'+(r.fpe==null?"–":num(r.fpe,1))+'</td><td class="num">'+pct(r.revg)+'</td><td class="num">'+pct(r.epsg)+'</td><td class="num">'+pct(r.nm_)+'</td><td class="num">'+pct(r.roe)+'</td><td class="num">'+cap(r.mc)+'</td></tr>'+
+    (open.has(r.tk)?'<tr class="dt"><td></td><td colspan="'+(COLS-1)+'"><b class="up">עברה:</b> '+(r.pass.map(esc).join(" · ")||"–")+'<br><b class="dn">לא עברה:</b> '+(r.fail.map(esc).join(" · ")||"–")+(r.old&&r.old!=="-"?'<br>הנתונים הפונדמנטליים מ-'+esc(r.old)+".":"")+'</td></tr>':"")).join("")||'<tr><td colspan="'+COLS+'" class="empty">אין מניות שעונות על הסינון.</td></tr>';
+  $("#more").innerHTML=L.length>st.shown?'<button class="btn" id="mb">הצג עוד ('+st.shown+' מתוך '+L.length+')</button>':L.length?'<span class="rk">'+L.length+' מניות</span>':"";
+  const b=$("#mb");if(b)b.addEventListener("click",()=>{st.shown+=PAGE;render()});
+}
+(async()=>{
+  try{take(await get(false))}catch(e){}
+  if(!D||wait)try{take(await get(true))}catch(e){}
+  if(!D)$("#tb").innerHTML='<tr><td colspan="'+COLS+'" class="empty">עוד אין תוצאות. הן יופיעו כאן כשהסריקה הראשונה תסתיים.</td></tr>';
+  tick();
+  setInterval(async()=>{if(!wait)return;try{take(await get(true))}catch(e){}tick()},75000);
+})();
+}
+</script>
+</body>
+</html>
