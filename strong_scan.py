@@ -4,7 +4,7 @@ Strong-buy scan: every US-listed stock whose average analyst rating is "Strong B
 Run by .github/workflows/strong.yml (the "המלצה חזקה לקנייה" button opens an issue titled "SCAN STRONG BUY").
   1. Yahoo's screener returns all US stocks, 250 per page, with the average analyst rating
      (1 = strong buy ... 5 = sell). Up to 1.5 is "Strong Buy", the top grade there is.
-     Stocks it returns without a rating are looked up one by one.
+     Stocks it returns without a rating are looked up one by one, largest first, for about two minutes.
   2. Fundamentals are fetched for the strong-buy stocks, and each gets a 0-100 fundamental score:
      the share of CHECKS it passes out of the ones Yahoo has data for.
 If the screener gives no ratings, stocks of $2B and above are looked up one by one (slower).
@@ -26,6 +26,7 @@ PAGE = 250
 MAX_MEAN = 1.5          # Yahoo's upper bound for "Strong Buy"
 MIN_CHECKS = 5          # fewer known values than this -> no score
 FALLBACK_MCAP = 2e9
+EXTRA_SECONDS = 130     # time for looking up unrated stocks; Yahoo starts refusing after about 100 seconds
 KEEP = ("sec", "ind", "mc", "pe", "fpe", "peg", "revg", "epsg", "gm", "om", "nm_", "roe", "de", "cr", "fcf", "tgt", "tgth", "tgtl", "nan", "recm", "next")
 
 CHECKS = [
@@ -106,6 +107,26 @@ def fetch_many(tickers, workers=3):
     return got
 
 
+def fetch_timed(tickers, seconds=EXTRA_SECONDS, workers=4, batch=20):
+    """({ticker: fundamentals}, [tickers not checked]). Stops when time is up or Yahoo starts refusing."""
+    got, skipped, end, done = {}, [], time.monotonic() + seconds, 0
+    with ThreadPoolExecutor(workers) as ex:
+        while done < len(tickers) and time.monotonic() < end:
+            part = tickers[done:done + batch]
+            done += len(part)
+            refused = 0
+            for tk, row, err in ex.map(lambda t: fundamentals.fetch_one(t, tries=1), part):
+                if row:
+                    got[tk] = row
+                elif err != "no data":
+                    skipped.append(tk)
+                    refused += 1
+            if refused > len(part) / 2:
+                log("  Yahoo started refusing, stopping here")
+                break
+    return got, skipped + tickers[done:]
+
+
 def score(f, px):
     ok, bad = [], []
     for name, fn in CHECKS:
@@ -122,6 +143,7 @@ def main():
     caps = load("mcap.json")
     names = {t.replace(".", "-"): v for t, v in uni.items()}
     quotes, complete = screen_all()
+    unchecked = None
     quotes = {t: q for t, q in quotes.items() if t in names} if names else quotes
     rated = {t: r for t, q in quotes.items() if (r := rating(q)) is not None}
     log(f"screener: {len(quotes)} stocks, {len(rated)} with an analyst rating")
@@ -130,11 +152,11 @@ def main():
         cand = sorted(t for t, r in rated.items() if r <= MAX_MEAN)
         funds = fetch_many(cand)
         # the screener leaves the rating out for some covered stocks, so look those up directly
-        blank = sorted(t for t in quotes if t not in rated)
-        log(f"checking {len(blank)} stocks the screener gave no rating for")
-        extra = fetch_many(blank)
-        if len(extra) < .9 * len(blank):
-            complete = False
+        blank = sorted((t for t in quotes if t not in rated), key=lambda t: -(quotes[t].get("marketCap") or 0))
+        log(f"checking {len(blank)} stocks the screener gave no rating for, largest first")
+        extra, skipped = fetch_timed(blank)
+        unchecked = {"n": len(skipped), "max": max((quotes[t].get("marketCap") or 0 for t in skipped), default=0)}
+        log(f"  checked {len(extra)}, not checked {unchecked}")
         found = {t: f["recm"] for t, f in extra.items() if f.get("recm") and f.get("nan")}
         hits = [t for t, m in found.items() if m <= MAX_MEAN]
         log(f"  {len(found)} of them have a rating, {len(hits)} at {MAX_MEAN} or better")
@@ -182,7 +204,7 @@ def main():
         raise SystemExit("no strong-buy stocks found, keeping the previous results")
     rows.sort(key=lambda r: (-(r["score"] if r["score"] is not None else -1), -(r.get("nan") or 0)))
     out = {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "scanned": scanned, "rated": len(rated) or scanned,
-           "source": source, "complete": complete, "rows": rows}
+           "source": source, "complete": complete, "unchecked": unchecked, "rows": rows}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log(f"done: {len(rows)} strong-buy stocks out of {scanned}")
 
