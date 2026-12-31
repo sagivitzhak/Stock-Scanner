@@ -124,7 +124,7 @@ function take(j){
   if(!secs.includes(st.se))st.se="";
   $("#se").innerHTML='<option value="">כל הסקטורים</option>'+secs.map(s=>'<option>'+esc(s)+'</option>').join("");
   ["na","sc","mc","se"].forEach(id=>$("#"+id).value=String(st[id]));
-  $("#lead").textContent=(j.source==="2b"?"מניות אמריקאיות בשווי 2 מיליארד דולר ומעלה":"כל המניות הנסחרות ב-Nasdaq, NYSE ו-NYSE American")+" שדירוג האנליסטים הממוצע שלהן הוא Strong Buy, עם ניתוח פונדמנטלי."+(j.complete?"":" שים לב: Yahoo לא החזיר את כל המניות בסריקה הזו, ולכן ייתכן שחסרות מניות.")+(j.unchecked&&j.unchecked.n?" ל-"+num(j.unchecked.n,0)+" מניות בשווי של עד $"+(j.unchecked.max>=1e9?num(j.unchecked.max/1e9,1)+" מיליארד":num(j.unchecked.max/1e6,0)+" מיליון")+" לא התקבל דירוג והן לא נבדקו.":"");
+  $("#lead").textContent=(j.source==="2b"?"מניות אמריקאיות בשווי 2 מיליארד דולר ומעלה":"כל המניות הנסחרות ב-Nasdaq, NYSE ו-NYSE American")+" שדירוג האנליסטים הממוצע שלהן הוא Strong Buy, עם ניתוח פונדמנטלי."+(j.complete?"":" שים לב: Yahoo לא החזיר את כל המניות בסריקה הזו, ולכן ייתכן שחסרות מניות.");
   $("#figs").innerHTML='<div><b>'+num(j.scanned,0)+'</b><span>מניות נסרקו</span></div><div><b>'+num(j.rated,0)+'</b><span>עם דירוג אנליסטים</span></div><div><b>'+j.rows.length+'</b><span>בהמלצה חזקה לקנייה</span></div><div><b>'+fmt(j.at,{hour:"2-digit",minute:"2-digit"})+'</b><span>סריקה אחרונה, '+fmt(j.at,{day:"numeric",month:"numeric",year:"numeric"})+'</span></div>';
   render();
 }
