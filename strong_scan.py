@@ -4,7 +4,8 @@ Strong-buy scan: every US-listed stock whose average analyst rating is "Strong B
 Run by .github/workflows/strong.yml (the "המלצה חזקה לקנייה" button opens an issue titled "SCAN STRONG BUY").
   1. Yahoo's screener returns all US stocks, 250 per page, with the average analyst rating
      (1 = strong buy ... 5 = sell). Up to 1.5 is "Strong Buy", the top grade there is.
-  2. Fundamentals are fetched only for those stocks, and each gets a 0-100 fundamental score:
+     Stocks it returns without a rating are looked up one by one.
+  2. Fundamentals are fetched for the strong-buy stocks, and each gets a 0-100 fundamental score:
      the share of CHECKS it passes out of the ones Yahoo has data for.
 If the screener gives no ratings, stocks of $2B and above are looked up one by one (slower).
 Out: strong.json
@@ -128,6 +129,18 @@ def main():
         scanned, source = len(quotes), "all"
         cand = sorted(t for t, r in rated.items() if r <= MAX_MEAN)
         funds = fetch_many(cand)
+        # the screener leaves the rating out for some covered stocks, so look those up directly
+        blank = sorted(t for t in quotes if t not in rated)
+        log(f"checking {len(blank)} stocks the screener gave no rating for")
+        extra = fetch_many(blank)
+        if len(extra) < .9 * len(blank):
+            complete = False
+        found = {t: f["recm"] for t, f in extra.items() if f.get("recm") and f.get("nan")}
+        hits = [t for t, m in found.items() if m <= MAX_MEAN]
+        log(f"  {len(found)} of them have a rating, {len(hits)} at {MAX_MEAN} or better")
+        rated.update(found)
+        funds.update({t: extra[t] for t in hits})
+        cand = sorted(cand + hits)
     else:
         log("no ratings from the screener, looking up $2B+ stocks one by one")
         pool = sorted(t for t in names if (caps.get(t.replace("-", ".")) or [0])[0] >= FALLBACK_MCAP)
